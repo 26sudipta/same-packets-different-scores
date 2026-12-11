@@ -1,0 +1,37 @@
+benchmark,setting,unit,arm,model,macro_fixed
+UNSW-NB15,grouped split,flow,unsw_dedup,rf,0.7303365007465907
+UNSW-NB15,grouped split,flow,unsw_dedup,lgbm,0.7542115914194363
+UNSW-NB15,grouped split,flow,unsw_dedup,mlp,0.6460845110887203
+UNSW-NB15,grouped split,flow,nf_unsw_v3,rf,0.7871582626874806
+UNSW-NB15,grouped split,flow,nf_unsw_v3,lgbm,0.787671142692056
+UNSW-NB15,grouped split,flow,nf_unsw_v3,mlp,0.7171373442595894
+UNSW-NB15,grouped split,flow,cic_unsw,rf,0.5395219315843071
+UNSW-NB15,grouped split,flow,cic_unsw,lgbm,0.5422363303331498
+UNSW-NB15,grouped split,flow,cic_unsw,mlp,0.43273490988844143
+UNSW-NB15,grouped split,conversation,unsw_dedup,rf,0.7132774073274847
+UNSW-NB15,grouped split,conversation,unsw_dedup,lgbm,0.7391595201187415
+UNSW-NB15,grouped split,conversation,unsw_dedup,mlp,0.6118757477213832
+UNSW-NB15,grouped split,conversation,nf_unsw_v3,rf,0.7762664921299812
+UNSW-NB15,grouped split,conversation,nf_unsw_v3,lgbm,0.7787998372591101
+UNSW-NB15,grouped split,conversation,nf_unsw_v3,mlp,0.6955839841011863
+UNSW-NB15,grouped split,conversation,cic_unsw,rf,0.6900294652912948
+UNSW-NB15,grouped split,conversation,cic_unsw,lgbm,0.689645817691134
+UNSW-NB15,grouped split,conversation,cic_unsw,mlp,0.5394241987866868
+UNSW-NB15,episode held out,flow,unsw_dedup,rf,0.7597618265637802
+UNSW-NB15,episode held out,flow,unsw_dedup,lgbm,0.7855417796941728
+UNSW-NB15,episode held out,flow,unsw_dedup,mlp,0.6604594435974354
+UNSW-NB15,episode held out,flow,nf_unsw_v3,rf,0.84450031653397
+UNSW-NB15,episode held out,flow,nf_unsw_v3,lgbm,0.8457181209594642
+UNSW-NB15,episode held out,flow,nf_unsw_v3,mlp,0.7773059827004836
+UNSW-NB15,episode held out,flow,cic_unsw,rf,0.5747336310961828
+UNSW-NB15,episode held out,flow,cic_unsw,lgbm,0.5774710690887279
+UNSW-NB15,episode held out,flow,cic_unsw,mlp,0.46512230496254836
+UNSW-NB15,episode held out,conversation,unsw_dedup,rf,0.7509151358655981
+UNSW-NB15,episode held out,conversation,unsw_dedup,lgbm,0.7760736192082143
+UNSW-NB15,episode held out,conversation,unsw_dedup,mlp,0.6418621087519201
+UNSW-NB15,episode held out,conversation,nf_unsw_v3,rf,0.834808729438453
+UNSW-NB15,episode held out,conversation,nf_unsw_v3,lgbm,0.8378094408552482
+UNSW-NB15,episode held out,conversation,nf_unsw_v3,mlp,0.761568115659901
+UNSW-NB15,episode held out,conversation,cic_unsw,rf,0.7318625626004495
+UNSW-NB15,episode held out,conversation,cic_unsw,lgbm,0.7295704249800911
+UNSW-NB15,episode held out,conversation,cic_unsw,mlp,0.5782419656754398

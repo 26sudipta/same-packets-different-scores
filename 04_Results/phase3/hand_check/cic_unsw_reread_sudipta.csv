@@ -1,0 +1,21 @@
+case,conv,what,key_ok,label_ok,pairing_ok,verdict,notes
+1,109755,"attack analysis, cic_unsw has several records",yes,yes,yes,correct ,Main records paired cleanly; 0-byte rev 1 cic_unsw tail left unpaired.
+2,109815,"attack analysis, one record in every arm",yes,yes,yes,correct ,All 3 arms have 1 Analysis record with consistent endpoints and overlapping times.
+3,104847,"attack backdoor, cic_unsw has several records",yes,yes,yes,correct ,Main records paired cleanly; 0-byte cic_unsw tail record left unpaired.
+4,109165,"attack backdoor, one record in every arm",yes,yes,yes,correct ,Single UDP Backdoor record per arm; nf_unsw_v3 is brief (0.112s) but overlaps both.
+5,104890,"attack dos, cic_unsw has several records",yes,yes,yes,correct ,Main DoS records paired cleanly; 0-byte rev 1 cic_unsw tail left unpaired.
+6,112459,"attack dos, one record in every arm",yes,yes,yes,correct ,Single UDP DoS record per arm; nf_unsw_v3 is 1ms but overlaps both main records.
+7,115873,"attack exploits, cic_unsw has several records",yes,yes,yes,correct ,unsw_original and main cic_unsw paired; nf_unsw_v3 absent and 0-byte rev 1 cic_unsw tail unpaired.
+8,111735,"attack exploits, one record in every arm",yes,yes,yes,correct ,Single UDP Exploits record per arm; nf_unsw_v3 is 25ms and overlaps both.
+9,102980,"attack, no cic_unsw record",yes,yes,yes,correct ,unsw_original and nf_unsw_v3 Fuzzers records paired cleanly; cic_unsw has no record.
+10,75063,one record in every arm,yes,yes,yes,correct ,Single benign UDP record per arm; all 3 pairwise overlaps present.
+11,334865,"cic_unsw splits, every other arm one record",yes,yes,yes,correct ,Main TCP records paired across all 3 arms; 0-byte rev 1 cic_unsw tail left unpaired.
+12,471358,"cic_unsw one record, another arm several",yes,yes,no,wrong ,"unsw_original has 2 identical records (274707, 274716), but only 274707 is paired with nf_unsw_v3 and cic_unsw."
+13,994748,present in cic_unsw only,yes,yes,yes,correct ,Single DHCP/UDP record present only in cic_unsw; nothing to pair.
+14,114064,"in every other arm, not in cic_unsw",yes,yes,yes,correct ,unsw_original and nf_unsw_v3 Fuzzers records paired cleanly; cic_unsw absent.
+15,277218,UDP,yes,yes,yes,correct ,Single benign UDP DNS record per arm; all 3 pairwise overlaps present.
+16,177234,"same endpoint key, two conversations (gap rule)",yes,yes,no,wrong ,"unsw_original has 2 identical records (498226, 498237), but only 498226 is paired with the other arms."
+17,666992,"long conversation, many records",yes,yes,no,wrong ,"3 identical records in both unsw_original and cic_unsw are paired 1-to-1, while nf_unsw_v3 has 1 record paired only to 421420/2916171."
+18,731394,random,yes,yes,yes,correct ,Main TCP records paired across all 3 arms; 0-byte rev 1 cic_unsw tail left unpaired.
+19,34953,random,yes,yes,yes,correct ,Single benign UDP record per arm; all 3 pairwise overlaps present.
+20,115392,random,yes,yes,yes,correct ,Main Fuzzers records paired cleanly; 0-byte cic_unsw tail record left unpaired.

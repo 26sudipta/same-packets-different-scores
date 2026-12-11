@@ -45,12 +45,9 @@ def build(bench):
     print(f"arms to build: {missing}", flush=True)
     if not missing:
         return
-    if bench == "UNSW-NB15":
-        cfg["arms"] = missing
-        try:
-            D.build(bench, None, TAG, benign_fraction=1.0, attack_cap=NO_CAP)
-        finally:
-            cfg["arms"] = arms
+    if bench == "UNSW-NB15":     # one arm at a time (low memory, same tables)
+        for arm in missing:
+            D.build(bench, None, TAG, benign_fraction=1.0, attack_cap=NO_CAP, arms=[arm])
         return
     # CICIDS2017: phase5_data.build holds the records of all seven arms at once (15.2 M rows),
     # which the laptop cannot do for BCCC on top. With no subsample every scored conversation
@@ -104,7 +101,7 @@ def build_one(bench, arm, out_dir):
     fx = pd.DataFrame(F.to_matrix(x), columns=["f:" + c for c in x.columns])
     out = pd.concat([m, fx], axis=1)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out.to_parquet(out_dir / f"{arm}.parquet", index=False)
+    D.R.write_atomic(out.to_parquet, out_dir / f"{arm}.parquet", index=False)
     print(f"{arm}: {len(out):,} records, {x.shape[1]} features "
           f"({time.time() - t_start:.0f} s)", flush=True)
 

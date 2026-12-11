@@ -5,12 +5,11 @@ from the raw release CSVs with code written for this check only.
 Usage, from the workspace root (after the Phase 3 to 6 outputs exist):
     .venv/bin/python 03_Code/phase9_sanity.py
 
-The draw. Candidates are the RQ macros of 04_Results/freeze/numbers.csv that the
-manuscript (manuscript.tex and the threats section) uses and whose value holds a
-digit, sorted by name; numpy default_rng(20261028) picks three without
-replacement. On 28 Oct 2026 there were 170 candidates and the draw gave
-RQoneAlphaCicLo, RQthreeLeakTeMin and RQoneFtpThreeBccc. The script repeats the
-draw and stops if it no longer gives these three.
+On 28 October 2026 the manuscript and threats section used 170 numeric RQ macros.
+Sorting their names and drawing three with numpy default_rng(20261028) gave
+RQoneAlphaCicLo, RQthreeLeakTeMin and RQoneFtpThreeBccc. We retain that draw for
+the raw data checks. The current coverage check follows the text of both built
+editions, including their supplements, where some results now appear.
 
 What is taken from the frozen pipeline and what is not. The conversation of
 each record (records.parquet, conv) and the CICIDS2017 exclusion rule
@@ -19,8 +18,10 @@ in step 3.4. Everything else is rebuilt here: every record's label and five
 tuple are read again from the raw CSV row it points to (file, row) and compared
 with the instrument; labels are mapped to classes by the explicit table RAW_CLASS
 below, not by instrument.canonical_cic; the per-conversation label, the random
-split, the leakage and the counts are computed with new code; alpha comes from
-the `krippendorff` package with its own bootstrap.
+split, the leakage and the counts are computed with new code. Nominal alpha uses
+the pinned krippendorff package's coincidence terms. Up to eight workers process
+independent resamples in the original draw order. Each completed value is saved
+under the run's cache root before the progress log advances.
 
 Tolerances, fixed before the run:
     (a) alpha point estimate within 1e-6 of alpha.csv; bootstrap bounds within
@@ -36,13 +37,19 @@ Outputs:
     04_Results/freeze/sanity_9_3.csv   one row per check: expected, re-derived, pass
     04_Results/freeze/manifests/phase9_sanity_*.json
 """
+import hashlib
+import json
+import os
+import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import krippendorff
+from krippendorff import krippendorff as kr
 import numpy as np
 import pandas as pd
+from scipy.sparse import csr_matrix, vstack
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import releases as R  # noqa: E402  (paths of the raw files only)
@@ -125,12 +132,31 @@ def log(*a):
     print(f"[{time.time() - T0:6.0f} s]", *a, flush=True)
 
 
+def quoted_rq_macros(document):
+    """Follow the document body and its inputs relative to the TeX build directory."""
+    used = set()
+    pending = [document]
+    seen = set()
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        text = re.sub(r"(?<!\\)%[^\n]*", "", path.read_text())
+        if path == document:
+            text = text.split(r"\begin{document}", 1)[1].split(r"\end{document}", 1)[0]
+        used.update(re.findall(r"\\(RQ[A-Za-z]+)", text))
+        for name in re.findall(r"\\(?:input|include)\{([^}]+)\}", text):
+            pending.append((document.parent / name).with_suffix(".tex").resolve())
+    return used
+
+
 def redo_draw():
     m = pd.read_csv(OUT / "numbers.csv")
-    tex = (ROOT / "05_Paper" / "springer" / "manuscript.tex").read_text() + \
-        (ROOT / "05_Paper" / "sections" / "11_threats.tex").read_text()
-    import re
-    used = set(re.findall(r"\\([A-Za-z]+)", tex))
+    used = set()
+    for edition in ("springer", "cose"):
+        for name in ("manuscript.tex", "supplement.tex"):
+            used.update(quoted_rq_macros(ROOT / "05_Paper" / edition / name))
     c = m[m["macro"].isin(used) & m["macro"].str.startswith("RQ")]
     c = c[c["value"].astype(str).str.contains(r"\d")].sort_values("macro").reset_index(drop=True)
     pick = list(c.loc[np.random.default_rng(DRAW_SEED).choice(len(c), 3, replace=False), "macro"])
@@ -138,8 +164,7 @@ def redo_draw():
     if len(c) == DRAW_CANDIDATES:
         assert pick == DRAWN, pick
     else:
-        # the manuscript has quoted more macros since the 9.3 draw, so the same seed picks others;
-        # the checks below are written for the 9.3 draw, which must still be quoted
+        # Revisions changed the candidate pool. The original three must still be quoted.
         assert set(DRAWN) <= set(c["macro"]), set(DRAWN) - set(c["macro"])
         log(f"candidates changed since the 9.3 draw ({DRAW_CANDIDATES}); checking the 9.3 draw {DRAWN}")
     return len(c), m.set_index("macro")["value"]
@@ -242,7 +267,67 @@ def conv_label(gconv, cls):
     return out
 
 
-def check_alpha(expected):
+def nominal_profiles(matrix):
+    """One sparse row of package coincidence contributions per distinct vote pattern."""
+    domain = np.unique(matrix[~np.isnan(matrix)])
+    dtype = np.min_scalar_type(matrix.shape[0])
+    counts = np.column_stack([np.sum(matrix == value, axis=0, dtype=dtype) for value in domain])
+    profiles, unit = np.unique(counts, axis=0, return_inverse=True)
+    # One row at a time avoids the package's units x classes x classes allocation.
+    rows = [csr_matrix(kr._coincidences(row[None, :].astype(np.int64)).reshape(1, -1))
+            for row in profiles]
+    return unit.astype(np.int32), vstack(rows, format="csr")
+
+
+def sampled_alpha(sequence, profiles):
+    """Accumulate nominal coincidences in unit order, then apply the package's alpha formula."""
+    total = np.zeros(profiles.shape[1])
+    for start in range(0, len(sequence), 65536):
+        rows = profiles[sequence[start:start + 65536]]
+        # Keep the package's floating-point addition order, even when a unit is drawn twice.
+        np.add.at(total, rows.indices, rows.data)
+    classes = int(np.sqrt(len(total)))
+    observed = total.reshape(classes, classes)
+    present = observed.any(axis=0)
+    observed = observed[np.ix_(present, present)]
+    if len(observed) < 2:
+        raise ValueError("There has to be more than one value in the domain.")
+    expected = kr._random_coincidences(observed.sum(axis=0))
+    distance = 1.0 - np.eye(len(observed))
+    return 1 - (observed * distance).sum() / (expected * distance).sum()
+
+
+def bootstrap_alpha(matrix, repetitions, seed, workers, cache):
+    unit, profiles = nominal_profiles(matrix)
+    point = sampled_alpha(unit, profiles)
+    digest = hashlib.sha256(np.ascontiguousarray(matrix.T).view(np.uint8)).hexdigest()
+    cache.mkdir(parents=True, exist_ok=True)
+    checkpoint = cache / f"nominal-v1-{matrix.shape[0]}x{matrix.shape[1]}-{seed}-{digest}.json"
+    values = json.loads(checkpoint.read_text()) if checkpoint.is_file() else []
+    if not isinstance(values, list) or not all(type(v) is float and np.isfinite(v) for v in values):
+        raise ValueError(f"Invalid bootstrap checkpoint: {checkpoint}")
+    log(f"(a) {len(unit):,} units, alpha {point:.6f}; bootstrap of {repetitions} resamples")
+    log(f"(a) {workers} workers; {min(len(values), repetitions)} saved resamples available")
+    rng = np.random.default_rng(seed)
+    if len(values) < repetitions:
+        # Replay only the draws for the saved prefix. The bounded integer sampler can use
+        # a variable number of random words, so jumping a fixed distance would change results.
+        for _ in values:
+            rng.integers(0, len(unit), len(unit))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            while len(values) < repetitions:
+                jobs = [pool.submit(sampled_alpha, unit[rng.integers(0, len(unit), len(unit))], profiles)
+                        for _ in range(min(workers, repetitions - len(values)))]
+                for job in jobs:
+                    values.append(float(job.result()))
+                    payload = json.dumps(values, allow_nan=False)
+                    R.write_atomic(lambda path: path.write_text(payload), checkpoint)
+                    if len(values) % 100 == 0:
+                        log(f"(a) bootstrap {len(values)} of {repetitions}")
+    return point, np.asarray(values[:repetitions])
+
+
+def raw_alpha_inputs():
     scored = []
     for di, day in enumerate(DAYS):
         t = pd.read_parquet(FROZEN / day / "conversations.parquet", columns=["conv", "sched"])
@@ -268,16 +353,14 @@ def check_alpha(expected):
         s = labels[arm]
         M[j, pos.loc[s.index].to_numpy()] = s.map(code).to_numpy(dtype=float)
     M = M[:, (~np.isnan(M)).sum(0) >= 2]
+    return M, checks
+
+
+def check_alpha(expected):
+    M, checks = raw_alpha_inputs()
     units = M.shape[1]
-    a = krippendorff.alpha(reliability_data=M, level_of_measurement="nominal")
-    log(f"(a) {units:,} units, alpha {a:.6f}; bootstrap of {BOOT} resamples")
-    rng = np.random.default_rng(DRAW_SEED)
-    boots = np.empty(BOOT)
-    for b in range(BOOT):
-        boots[b] = krippendorff.alpha(reliability_data=M[:, rng.integers(0, units, units)],
-                                      level_of_measurement="nominal")
-        if (b + 1) % 100 == 0:
-            log(f"(a) bootstrap {b + 1} of {BOOT}")
+    workers = min(8, len(os.sched_getaffinity(0)))
+    a, boots = bootstrap_alpha(M, BOOT, DRAW_SEED, workers, R.CACHE_ROOT / "_cache_phase9")
     lo, hi = np.percentile(boots, [2.5, 97.5])
     e = expected
     rows = [
@@ -493,7 +576,8 @@ def main():
     write_manifest("phase9_sanity", inputs=[OUT / "numbers.csv", P / "phase4" / "alpha.csv",
                                             P / "phase4" / "flows_per_conv.csv",
                                             P / "phase6" / "table_6_1.csv"],
-                   outputs=[p], params=dict(draw_seed=DRAW_SEED, candidates=n_cand, drawn=DRAWN,
+                   outputs=[p], params=dict(draw_seed=DRAW_SEED, candidates=n_cand,
+                                            original_candidates=DRAW_CANDIDATES, drawn=DRAWN,
                                             boot=BOOT, krippendorff="package"),
                    out_dir=OUT / "manifests")
     log("all passed" if out["passed"].all() else "SOME CHECKS FAILED")

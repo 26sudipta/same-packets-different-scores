@@ -1,0 +1,46 @@
+{
+  "name": "revision_w3_shortcut",
+  "created_utc": "2026-12-01T06:20:41+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/revision_w3_analysis.py",
+  "argv": [
+    "shortcut"
+  ],
+  "params": {
+    "boot": 1000
+  },
+  "git": {
+    "commit": "00629d8e711cb0abea8cfacb65661f0d004a92d8",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/w3/analysis/shortcut_h2.csv",
+      "bytes": 3504,
+      "sha256": "347acf5d191bbb2c3e92922750cf3a165740801caf9155c450b16001f5230e74"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/w3/analysis/shortcut_h2_verdict.csv",
+      "bytes": 153,
+      "sha256": "24c9b8303bec038ae91fde5267d4c0b85aa7da6ba0798f74a7ebd795e987b7dc"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/w3/analysis/shortcut_macro.csv",
+      "bytes": 6100,
+      "sha256": "647e44ef06137915b4b479f6a4a838579bf539439e22307235c7e07ff9cbf5c0"
+    }
+  ]
+}

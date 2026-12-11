@@ -1,0 +1,3 @@
+# M6 controlled re-extraction only (03_Code/m6_extract.py), in .venv-m6, kept apart from the frozen .venv.
+# 6.5.4 is the version Pekar and Jozsa name in both NFS-2023 generate-flows.log files.
+nfstream==6.5.4

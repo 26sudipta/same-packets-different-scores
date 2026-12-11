@@ -140,7 +140,7 @@ def main(n_check):
     res["sched"] = res["sched"].astype(str)
     p = P.CACHE / "convmap" / "crisis2022_rp.parquet"
     p.parent.mkdir(parents=True, exist_ok=True)
-    res.to_parquet(p, index=False)
+    R.write_atomic(res.to_parquet, p, index=False)
     (P.OUT / "sets").mkdir(parents=True, exist_ok=True)
     pd.DataFrame(stats).to_csv(P.OUT / "sets" / "rp_map_stats.csv", index=False)
     write_handcheck(samples, n_check)

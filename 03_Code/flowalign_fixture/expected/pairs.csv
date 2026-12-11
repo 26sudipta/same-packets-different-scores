@@ -1,0 +1,13 @@
+arm_a,file_a,row_a,arm_b,file_b,row_b,conv,ov
+lycos,lycos_synth.csv,0,nfs2023_nte,nfs2023_nte_synth.csv,0,0,5.000
+lycos,lycos_synth.csv,1,nfs2023_nte,nfs2023_nte_synth.csv,1,2,0.200
+lycos,lycos_synth.csv,2,nfs2023_nte,nfs2023_nte_synth.csv,2,3,60.001
+lycos,lycos_synth.csv,3,nfs2023_nte,nfs2023_nte_synth.csv,4,1,1.000
+lycos,lycos_synth.csv,0,wtmc2021,wtmc2021_synth.csv,0,0,5.000
+lycos,lycos_synth.csv,1,wtmc2021,wtmc2021_synth.csv,1,2,0.200
+lycos,lycos_synth.csv,2,wtmc2021,wtmc2021_synth.csv,2,3,61.000
+lycos,lycos_synth.csv,4,wtmc2021,wtmc2021_synth.csv,4,4,0.500
+nfs2023_nte,nfs2023_nte_synth.csv,0,wtmc2021,wtmc2021_synth.csv,0,0,5.001
+nfs2023_nte,nfs2023_nte_synth.csv,1,wtmc2021,wtmc2021_synth.csv,1,2,0.201
+nfs2023_nte,nfs2023_nte_synth.csv,2,wtmc2021,wtmc2021_synth.csv,2,3,60.001
+nfs2023_nte,nfs2023_nte_synth.csv,3,wtmc2021,wtmc2021_synth.csv,3,3,60.001

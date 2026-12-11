@@ -200,7 +200,7 @@ def tune(bench, arms=None, models=None, tag="main"):
             r["chosen"] = False
             r.loc[r["val_macro_f1"].idxmax(), "chosen"] = True
             old = pd.concat([old, r], ignore_index=True)
-            old.to_csv(out, index=False)
+            D.R.write_atomic(old.to_csv, out, index=False)
     return old
 
 
@@ -235,7 +235,7 @@ def run(bench, arms=None, models=None, splits=None, seeds=None, tag="main", out=
                     sc["n_test"] = len(te)
                     sc["seconds"] = round(fit_s, 1)
                     cp.parent.mkdir(parents=True, exist_ok=True)
-                    sc.to_csv(cp, index=False)
+                    D.R.write_atomic(sc.to_csv, cp, index=False)
                     mac = sc[(sc["cls"] == "MACRO_CPLUS") & (sc["population"] == "own")]
                     timing.append({"benchmark": bench, "arm": arm, "model": model,
                                    "split": split, "seed": seed, "n_train": len(tr),

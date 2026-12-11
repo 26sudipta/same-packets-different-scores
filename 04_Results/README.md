@@ -1,17 +1,26 @@
 # Results
 
-Every file here was written by a script in `03_Code/`, and every number in the manuscript is read
-from one of them by `03_Code/make_numbers.py` and `03_Code/review_numbers.py`. Nothing is retyped
-by hand.
+## Layout
 
-| Path | What it is |
-|---|---|
-| `phase3/` to `phase8/` | Results of the instrument (RQ1 inputs), agreement (RQ1), the detection grid (RQ2), the natural experiment (RQ3), the remedy (RQ4) and the published claims (RQ5) |
-| `phase11/` | Robustness analyses added after the primary results (see the manuscript, Section 5) |
-| `freeze/` | Tables and manifests of the freeze run that produced the committed results |
-| `freeze_run1/`, `freeze_run2/` | Logs and manifests of the two earlier full runs from fresh clones |
-| `manifests/` | One manifest per script run, with SHA-256 hashes of inputs and outputs |
-| `release_*.csv`, `count_check.csv` | Release inventory, clock checks and the check of every release against its published counts |
+`conference_results/` holds the 83 CSV outputs of the conference paper's E1 to E4 runs, plus the SHAP,
+bootstrap and Wilcoxon outputs. Kept because the journal paper's decomposition compares against them.
+Treat as read only.
 
-Predictions, arm tables and other large intermediates (`*.parquet`) are not stored; `03_Code/run_all.sh`
-regenerates them from the raw releases.
+New results go in this directory, in subfolders by experiment. Suggested naming, following the
+convention that already worked: `j1_agreement/`, `j2_decomposition/`, `j3_conversation_unit/`,
+`j4_evaluability/`, `j5_log_probe/`.
+
+## What was left behind
+
+The cached intermediates from the conference runs were not copied: `cleaned_*.pkl`,
+`*_prepped_arrays_full.npz` and similar, about 13 GB in total with the raw data and the virtual
+environment. All of it is regenerable from the scripts in `03_Code/conference_src/`.
+
+## Rules
+
+- Every number that reaches the manuscript comes from a CSV in this directory, written by a script in
+  `03_Code/`. Nothing is retyped by hand.
+- Build the equivalent of `reconcile_table1.py` early. It is the script that re-derives every table
+  cell from the CSVs, and it is what makes the sanity gate cheap enough to actually run.
+- When you freeze results, regenerate everything from raw data in one run and record the date in
+  `PROGRESS_LOG.md`.

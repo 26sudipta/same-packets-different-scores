@@ -27,6 +27,16 @@ DATA = Path(os.environ.get("NIDS_DATA", "/home/sudipta/Research/AI-Driven Cyber 
 # nothing is read from an earlier run.
 CACHE_ROOT = Path(os.environ.get("NIDS_CACHE_ROOT", DATA))
 
+
+def write_atomic(write, path, **kw):
+    """write(tmp, **kw) to a file beside path, then rename it to path. For files a resumed
+    step reuses (caches, tables, grid cells): run_all.sh reruns a step killed for memory, and
+    a kill mid-write must not leave a partial file that the rerun trusts."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    write(tmp, **kw)
+    tmp.replace(path)
+
 HOUR = 3600.0
 ADT = -3 * HOUR    # Atlantic Daylight Time, where CICIDS2017 was captured
 CEST = 2 * HOUR    # Central European Summer Time
@@ -102,9 +112,25 @@ RELEASES = {
              "authors could not decide were dropped by them"),
 }
 
+# M6, the controlled re-extraction of Wednesday (revision weeks 4 and 5, approved 1 Dec 2026):
+# written by 03_Code/m6_extract.py in the NFS-2023 CSV format (same header). Kept out of
+# RELEASES because inventory.py and clock_check.py iterate over it and their frozen outputs
+# must not change; 03_Code/m6_grid.py is the only reader.
+M6_RUNS = ["A0", "A1", "K1", "K2", "K3"]
+M6_RELEASES = {
+    f"m6_{r.lower()}": dict(
+        benchmark="CICIDS2017", exporter=f"NFStream 6.5.4, M6 run {r} (03_Code/m6_extract.py)",
+        folder=f"M6_{r}", pattern="Wednesday.csv", tz="UTC epoch milliseconds", utc_offset=0.0,
+        note="settings in Datasets/M6_<run>/Wednesday.manifest.json")
+    for r in M6_RUNS}
+
+
+def meta(release):
+    return RELEASES[release] if release in RELEASES else M6_RELEASES[release]
+
 
 def files(release):
-    r = RELEASES[release]
+    r = meta(release)
     return sorted((DATA / r["folder"]).glob(r["pattern"]))
 
 
@@ -195,6 +221,10 @@ RESOLUTION = {"cic_original": 60.0, "wtmc2021": 1.0, "crisis2022_rpd": 1.0,
 # 04_Results/phase3/unsw_clock_offset.csv). Every other release truncates.
 ROUNDING = {"unsw_original": "round"}
 
+# the M6 runs share the NFS-2023 columns and clock
+EXTRA = {**EXTRA, **{a: EXTRA["nfs2023_nte"] for a in M6_RELEASES}}
+RESOLUTION = {**RESOLUTION, **{a: RESOLUTION["nfs2023_nte"] for a in M6_RELEASES}}
+
 
 def _add_extra(out, df, release):
     dcols, unit, bcols = EXTRA[release]
@@ -213,7 +243,7 @@ def load_keys(release, path, extra=False):
     With extra=True the frame also carries dur_s (flow duration, seconds)
     and bytes (both directions), read in the same pass.
     """
-    off = RELEASES[release]["utc_offset"]
+    off = meta(release)["utc_offset"]
     more = []
     if extra and release in EXTRA:
         more = EXTRA[release][0] + EXTRA[release][2]
@@ -250,7 +280,7 @@ def load_keys(release, path, extra=False):
                             "proto": df["ip_prot"], "t_raw": df["timestamp"],
                             "label": df["label"]})
         out["t_utc"] = pd.to_numeric(df["timestamp"]) / 1e6 - off
-    elif release in ("nfs2023_nte", "nfs2023_te"):
+    elif release in ("nfs2023_nte", "nfs2023_te") or release in M6_RELEASES:
         df = _read(path, ["src_ip", "src_port", "dst_ip", "dst_port", "protocol",
                           "bidirectional_first_seen_ms", "label"] + more)
         out = pd.DataFrame({"src": df["src_ip"], "sport": df["src_port"],

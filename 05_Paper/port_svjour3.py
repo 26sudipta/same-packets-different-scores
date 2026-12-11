@@ -62,8 +62,11 @@ def main():
     k = block.index("\\keywords{")
     keywords, _ = braced(block, k + len("\\keywords"))
     kw = " \\and ".join(w.strip() for w in keywords.split(","))
-    authors = re.findall(r"\\author\*?\[\d\]\{\\fnm\{([^}]*)\} \\sur\{([^}]*)\}\}\\email\{([^}]*)\}", block)
-    assert len(authors) == 2, authors
+    plain = re.sub(r"\\,\\orcidlink\{[^}]*\}", "", block)
+    authors = re.findall(r"\\author\*?\[\d\]\{\\fnm\{([^}]*)\} \\sur\{([^}]*)\}\}\\email\{([^}]*)\}", plain)
+    assert len(authors) >= 2, authors
+    # shortcut: the svjour3 (IJIS) copy lists the first two authors only; fix if that venue returns
+    authors = authors[:2]
     aff = one(r"\\affil\*?\[1\]\{\\orgdiv\{([^}]*)\}, \\orgname\{([^}]*)\}, "
               r"\\orgaddress\{\\city\{([^}]*)\}, \\country\{([^}]*)\}\}\}", block).groups()
     new = (f"\\journalname{{{JOURNAL}}}\n\n"
@@ -93,6 +96,13 @@ def main():
             shutil.copy2(f, OUT / f.name)
     (OUT / "manuscript.tex").write_text(t)
     print(f"wrote {OUT.relative_to(ROOT.parent)}/manuscript.tex")
+    # the supplement keeps the sn-jnl class (it has no two-column layout of its own to port); it
+    # is copied with its class files so that it builds beside the svjour3 manuscript, and the two
+    # read each other's .aux through xr-hyper
+    shutil.copy2(SRC / "supplement.tex", OUT / "supplement.tex")
+    for f in ("sn-jnl.cls", "sn-mathphys-num.bst"):
+        shutil.copy2(SRC / f, OUT / f)
+    print(f"wrote {OUT.relative_to(ROOT.parent)}/supplement.tex")
 
 
 if __name__ == "__main__":

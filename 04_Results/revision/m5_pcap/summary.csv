@@ -1,0 +1,18 @@
+item,value
+packets read,13788878.0
+skipped non_ipv4,83323.0
+skipped fragment_not_first,214.0
+skipped unparsable,0.0
+gap T s,15.0
+overlap tolerance s,2.0
+median start offset s (1:1),-0.500091552734375
+packet conversations,539753.0
+packet conversations TCP or UDP,539696.0
+instrument conversations,467619.0
+instrument conv. matching 0 packet conv.,281.0
+instrument conv. matching 1 packet conv.,430258.0
+instrument conv. matching 2+ packet conv. (merged),37080.0
+packet conv. matching 0 instrument conv.,0.0
+packet conv. matching 1 instrument conv.,539753.0
+packet conv. matching 2+ instrument conv. (split),0.0
+one-to-one pairs,430258.0

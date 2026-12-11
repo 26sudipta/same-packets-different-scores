@@ -1,0 +1,100 @@
+{
+  "name": "m6_table",
+  "created_utc": "2026-12-02T05:16:18+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/m6_grid.py",
+  "argv": [
+    "table"
+  ],
+  "params": {
+    "benign_fraction": 0.2,
+    "attack_cap": 20000,
+    "in_all": 84849,
+    "seconds": 13
+  },
+  "git": {
+    "commit": "00629d8e711cb0abea8cfacb65661f0d004a92d8",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_a0.parquet",
+      "bytes": 13230158,
+      "sha256": "c7c6061f6a3f3239eab6c1e050a709189f01d7260e90442ef280aa6db744b4ca"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_a1.parquet",
+      "bytes": 21396627,
+      "sha256": "5dfad0dfe7c149145d646dc56e04405490389a023cc1f15a5ab6825adc5a55b1"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k1.parquet",
+      "bytes": 13239836,
+      "sha256": "3a6efb8179dc62004a5dcdefb2ca89df23248835acf91e24b4c94087fd9cf80f"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k2.parquet",
+      "bytes": 11533829,
+      "sha256": "616e192f32173e1c562ea948192932104e02abb86667b02af20e91492881a9d4"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k3.parquet",
+      "bytes": 13030657,
+      "sha256": "e8705285444553ecb6195f1f4a2e7068fcec98b0ded47ac5e0bcc5df6b3bf166"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/nte_wed.parquet",
+      "bytes": 13230491,
+      "sha256": "dc1fd5557f883f7b772c19ce599c064fce2e448c0902427ef4421a25cfddd4b7"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/tables/m6_a0.parquet",
+      "bytes": 8167320,
+      "sha256": "01e6d5568e05c1b3615af152a732098751fca65f8b9ee02bc277551da082f486"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/tables/m6_a1.parquet",
+      "bytes": 9957936,
+      "sha256": "c43ab4b4e512dcae5f53a019f2eec44647c693f79e0981701aabc44b58711d71"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/tables/m6_k1.parquet",
+      "bytes": 8222348,
+      "sha256": "87558be94a46321785998d6064fad06de6189c9f124652da7fef50f36433af01"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/tables/m6_k2.parquet",
+      "bytes": 7928400,
+      "sha256": "d669ffd18fbcf9af336a1c8099d7dc4258df0adc1a23745f426349bf8a212578"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/tables/m6_k3.parquet",
+      "bytes": 7875293,
+      "sha256": "1a349f4d767361b1da72f882efcd49132c5914887b9606c547c8ddd2423bffed"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/tables/nte_wed.parquet",
+      "bytes": 8167193,
+      "sha256": "016ef2e32f342bd29cd736d58109efcd0d1a8a2f20a2df58d8a8aa12b16296ba"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/m6/table_counts.csv",
+      "bytes": 1241,
+      "sha256": "48facbb9b941aceb3e02e04b8d17f0da1d8dd772cd05b83f968f4ddf8358f17e"
+    }
+  ]
+}

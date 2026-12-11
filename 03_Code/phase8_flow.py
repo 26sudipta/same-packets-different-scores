@@ -234,18 +234,36 @@ def clean_numeric(df, drop):
     return x, ok
 
 
-def run_r2(seeds):
-    sizes = []
-    for arm in ("cic_original", "wtmc2021"):
-        df = read_arm(arm)
+def r2_data(arm):
+    """meta (file, row), features x (float64) and labels y (Attempted as BENIGN) of the
+    rows without NaN or infinite values, and the number of rows read. Built one file at
+    a time: every step works per row, so the arrays equal those of clean_numeric on
+    read_arm(arm), without the whole-arm frame and its copies (more than 8 GB on
+    CICIDS2017; earlyoom ended the freeze run's R2 there on 9 Dec 2026)."""
+    metas, xs, ys, cols, n = [], [], [], None, 0
+    for p in P.files(arm):
+        df = read_arm(arm, [p.name])
+        if cols is not None and list(df.columns) != cols:   # pd.concat would align them
+            raise ValueError(f"{arm}: the columns of {p.name} differ from the first file's")
+        cols = list(df.columns)
         y = P.own_label(arm, df)
         y = y.where(~y.str.contains("Attempted"), "BENIGN").to_numpy()
         x, ok = clean_numeric(df, R2_DROP[arm])
-        meta = df.loc[ok, ["file", "row"]].reset_index(drop=True)
-        x, y = x[ok].astype(np.float32), y[ok]
-        sizes.append({"arm": arm, "rows": int(len(ok)), "dropped_nan_inf": int((~ok).sum()),
-                      "kept": int(ok.sum())})
-        del df
+        metas.append(df.loc[ok, ["file", "row"]])
+        xs.append(x[ok])
+        ys.append(y[ok])
+        n += len(ok)
+        del df, x
+        gc.collect()
+    return pd.concat(metas, ignore_index=True), np.concatenate(xs), np.concatenate(ys), n
+
+
+def run_r2(seeds):
+    sizes = []
+    for arm in ("cic_original", "wtmc2021"):
+        meta, x, y, n = r2_data(arm)
+        x = x.astype(np.float32)
+        sizes.append({"arm": arm, "rows": n, "dropped_nan_inf": n - len(y), "kept": len(y)})
         gc.collect()
         for s in seeds:
             p = cell_path("R2", arm, "rf", s)

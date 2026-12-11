@@ -6,23 +6,32 @@ minimum samples per leaf. LightGBM: number of leaves and learning rate. Multilay
 hidden layer sizes and L2 penalty. UNSW-NB15 original is the release with duplicate records dropped; the
 sensitivity arms of UNSW-NB15 are not listed.}\label{tab:hyper}
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lllll@{}}
-\toprule
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{|l|l|l|l|l|}
+\hline
  & & Random forest & LightGBM & Multilayer perceptron \\
+\hline
 Benchmark & Arm & depth / leaf & leaves / rate & layers / L2 \\
-\midrule
+\hline
 CICIDS2017 & CIC original & none / 1 & 31 / 0.05 & (128, 64) / 0.001 \\
- & WTMC-2021 & none / 1 & 127 / 0.1 & (64) / 0.001 \\
- & CRiSIS-2022 & none / 3 & 127 / 0.05 & (128, 64) / 0.001 \\
- & LYCOS & none / 1 & 31 / 0.05 & (128, 64) / 0.001 \\
- & NFS-2023-nTE & none / 1 & 127 / 0.05 & (128, 64) / 0.0001 \\
- & NFS-2023-TE & none / 3 & 31 / 0.05 & (128, 64) / 0.001 \\
- & BCCC & none / 1 & 31 / 0.1 & (128, 64) / 0.001 \\
-\midrule
+\cline{2-5}
+& WTMC-2021 & none / 1 & 127 / 0.1 & (64) / 0.001 \\
+\cline{2-5}
+& CRiSIS-2022 & none / 3 & 127 / 0.05 & (128, 64) / 0.001 \\
+\cline{2-5}
+& LYCOS & none / 1 & 31 / 0.05 & (128, 64) / 0.001 \\
+\cline{2-5}
+& NFS-2023-nTE & none / 1 & 127 / 0.05 & (128, 64) / 0.0001 \\
+\cline{2-5}
+& NFS-2023-TE & none / 3 & 31 / 0.05 & (128, 64) / 0.001 \\
+\cline{2-5}
+& BCCC & none / 1 & 31 / 0.1 & (128, 64) / 0.001 \\
+\hline
 UNSW-NB15 & UNSW-NB15 original & none / 1 & 31 / 0.1 & (128, 64) / 0.001 \\
- & NF-UNSW-NB15-v3 & none / 1 & 127 / 0.05 & (128, 64) / 0.0001 \\
- & CIC-UNSW-NB15 & 20 / 1 & 31 / 0.1 & (128, 64) / 0.0001 \\
-\bottomrule
+\cline{2-5}
+& NF-UNSW-NB15-v3 & none / 1 & 127 / 0.05 & (128, 64) / 0.0001 \\
+\cline{2-5}
+& CIC-UNSW-NB15 & 20 / 1 & 31 / 0.1 & (128, 64) / 0.0001 \\
+\hline
 \end{tabular}
 \end{table*}

@@ -1,0 +1,4 @@
+arm_a,arm_b,pairs,records_a,records_b,paired_share_a,paired_share_b,c_1to1,c_nto1,c_1ton,c_ntom,c_a_only,c_b_only
+lycos,nfs2023_nte,4,5,5,0.800,0.800,3,0,1,0,1,0
+lycos,wtmc2021,4,5,5,0.800,0.800,3,0,1,0,1,0
+nfs2023_nte,wtmc2021,4,5,5,0.800,0.800,2,0,0,1,1,1

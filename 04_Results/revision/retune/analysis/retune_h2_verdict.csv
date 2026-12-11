@@ -1,0 +1,7 @@
+benchmark,setting,kind,eligible,exporter_above,model_above,h2
+CICIDS2017,frozen,raw,7,6,1,holds
+CICIDS2017,retuned,raw,7,6,1,holds
+UNSW-NB15,frozen,raw,6,6,0,holds
+UNSW-NB15,"frozen, without CIC-UNSW-NB15",raw,6,2,2,does not hold
+UNSW-NB15,retuned,raw,6,6,0,holds
+UNSW-NB15,"retuned, without CIC-UNSW-NB15",raw,6,2,2,does not hold

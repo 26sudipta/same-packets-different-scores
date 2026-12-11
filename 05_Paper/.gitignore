@@ -12,5 +12,6 @@
 *_build.log
 build_*.log
 springer/submission/
+springer/overleaf_jnsm/
 svjour3/*
 !svjour3/class/

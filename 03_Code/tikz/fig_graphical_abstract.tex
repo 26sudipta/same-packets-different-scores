@@ -1,0 +1,114 @@
+% Graphical abstract of the manuscript: published releases, the instrument, what follows.
+% Standalone TikZ document, 20 cm by about 8.4 cm (a 2.4 to 1 landscape banner). Adapted from
+% 03_Code/tikz/fig_instrument.tex (same palette, same panel style, the same five parts of the
+% instrument). Lettering is 10 pt or larger at 100 percent, so it stays readable when printed at
+% the page width of an A4 sheet or smaller than that by up to a fifth.
+% Build:   cd 05_Paper && bash build.sh --graphical-only
+%          (writes 05_Paper/figures/graphical_abstract.pdf and eps/graphical_abstract.eps; build.sh
+%          reads the release counts \NCic and \NUnsw from the arm lists in
+%          03_Code/fig_flows_per_conv.py without running it and passes them to pdflatex, as
+%          fig_schematics.py does for fig_instrument.tex). By hand: pdflatex fig_graphical_abstract.tex,
+%          where the counts show as ?? so that a missing count is visible and not guessed.
+% No measured value appears. The statements on the right repeat the findings of the manuscript in
+% words (abstract, Sections 6.1 to 6.5); a change there is a change here.
+\documentclass[tikz,border=0.5pt,12pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}                       % sans serif lettering, as the Springer artwork rules ask
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc}
+\ifdefined\NCic\else\def\NCic{??}\fi
+\ifdefined\NUnsw\else\def\NUnsw{??}\fi
+
+% ---------- Geometry, cm ----------
+\def\FW{20.0}      % banner width
+\def\PW{6.2}       % panel width
+\def\PG{0.7}       % gap between panels (the arrows sit in it)
+\def\HH{0.95}      % heading height
+\def\IS{0.18}      % inner sep
+\pgfmathsetmacro\TW{\PW-2*\IS}
+\pgfmathsetmacro\XB{\PW+\PG}
+\pgfmathsetmacro\XC{2*(\PW+\PG)}
+\def\RH{0.6}       % row pitch of the bars in panel 1
+\def\TOP{-\HH-0.1} % top of the panel bodies
+
+% ---------- Colours: the paper's palette, as in fig_instrument.tex ----------
+\definecolor{cIn}{HTML}{6B6B6B}    % published releases: grey
+\definecolor{cA}{HTML}{2A78D6}     % the instrument: blue
+\definecolor{cB}{HTML}{EB6834}     % the frozen table and the checklist: orange
+\definecolor{cC}{HTML}{1BAF7A}     % the findings: aqua
+
+\tikzset{
+  head/.style={draw=#1!80!black, fill=#1!22, line width=0.6pt, rounded corners=2pt,
+               minimum width=\PW cm, minimum height=\HH cm, align=center,
+               font=\large\bfseries, inner sep=\IS cm, text=black},
+  % Each body is a text node pinned to the top left corner of its panel, and the three frames are
+  % drawn afterwards, on the background layer, down to the lowest text. (Text inside a node with a
+  % minimum height is centred vertically, which let it slide onto the bars and the bottom strip.)
+  frame/.style={draw=#1!80!black, fill=#1!6, line width=0.6pt, rounded corners=2pt},
+  body/.style={align=flush left, anchor=north west, text width=\TW cm, font=\small,
+               inner sep=0pt},
+  flow/.style={-{Stealth[length=3mm,width=2.4mm]}, line width=1.1pt, draw=black!65},
+  rec/.style={draw=#1!80!black, fill=#1!35, line width=0.5pt, minimum height=0.36cm, inner sep=0pt},
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ===== Headings =====
+\node[head=cIn, anchor=north west] (h1) at (0, 0) {Published releases};
+\node[head=cA,  anchor=north west] (h2) at (\XB, 0) {One instrument};
+\node[head=cC,  anchor=north west] (h3) at (\XC, 0) {What follows};
+
+% ===== Panel 1: the releases, and one conversation cut two ways =====
+\node[body] (b1) at (\IS, \TOP-\IS)
+  {\textbf{\NCic{} releases} of CICIDS2017 and \textbf{\NUnsw{}} of UNSW-NB15: the same traffic,
+   cut into flows by each release's own exporter, settings, filters and labels.};
+% one conversation, three rows: the conversation, a release that writes one record, a release that
+% writes two (illustrative, not measured; the manuscript's one-conversation figure, fig_same_packets, draws the packets)
+\def\RX{2.75}    % left edge of the bars
+\def\RW{3.2}     % bar width
+\path (b1.south) ++(0, -0.55) coordinate (r0) ++(0, -\RH) coordinate (r1) ++(0, -\RH) coordinate (r2);
+\foreach \r/\lab in {r0/Conversation, r1/Release A, r2/Release B}
+  \node[anchor=east, font=\small, inner sep=0pt] at (\RX-0.1, 0 |- \r) {\lab};
+\node[rec=cIn, anchor=west, minimum width=\RW cm] (bar0) at (\RX, 0 |- r0) {};
+\node[rec=cA,  anchor=west, minimum width=\RW cm]         at (\RX, 0 |- r1) {};
+\node[rec=cA,  anchor=west, minimum width=1.95cm]          at (\RX, 0 |- r2) {};
+\node[rec=cB,  anchor=west, minimum width=1.15cm] (bar2)  at (\RX+2.05, 0 |- r2) {};
+
+% ===== Panel 2: the five parts of the instrument =====
+\node[body] (b2) at (\XB+\IS, \TOP-\IS)
+  {\textbf{One clock} for every release\\[3pt]
+   \textbf{One conversation key}, defined on the pooled records\\[3pt]
+   \textbf{One schedule label} for every conversation\\[3pt]
+   \textbf{Records aligned} across releases\\[3pt]
+   \textbf{One split} by conversation for every release\\[8pt]
+   Every release is scored on the \textbf{same conversations}.};
+
+% ===== Panel 3: what the instrument shows =====
+\node[body] (b3) at (\XC+\IS, \TOP-\IS)
+  {Releases agree on \textbf{which conversations occurred}, not on how they cut them into flows.\\[4pt]
+   The release can outweigh the model, and this \textbf{depends on the label policy}.\\[4pt]
+   Scoring each conversation once \textbf{removes most} of the release share.\\[4pt]
+   Some published claims that one release is better \textbf{shrink or reverse}.};
+
+% ===== Arrows between the panels =====
+\draw[flow] ($(h1.east)+(0.04,0)$) -- ($(h2.west)+(-0.04,0)$);
+\draw[flow] ($(h2.east)+(0.04,0)$) -- ($(h3.west)+(-0.04,0)$);
+
+% ===== Frames, down to the lowest content of the three panels =====
+\path let \p1 = (bar2.south), \p2 = (b2.south), \p3 = (b3.south) in
+  \pgfextra{\pgfmathsetmacro\Bot{min(\y1, \y2, \y3)}\xdef\Bot{\Bot pt}};
+\begin{scope}[on background layer]
+  \foreach \x/\c in {0/cIn, \XB/cA, \XC/cC}
+    \draw[frame=\c] (\x, \TOP) rectangle ([xshift=\PW cm, yshift=-\IS cm] \x, \Bot);
+\end{scope}
+
+% ===== Bottom strip: the remedy and the checklist =====
+\node[draw=cB!80!black, fill=cB!12, line width=0.6pt, rounded corners=2pt, anchor=north west,
+      minimum width=\FW cm, text width={\FW cm-2*\IS cm}, align=center, font=\normalsize,
+      inner sep=\IS cm] at ([yshift=-\IS cm-0.3cm] 0, \Bot)
+  {\textbf{Compare releases on the same conversations, labels, split and unit,} and report each
+   release's exporter version, timeouts, filters and label rule.};
+
+\end{tikzpicture}
+\end{document}

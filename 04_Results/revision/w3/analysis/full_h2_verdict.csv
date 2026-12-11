@@ -1,0 +1,5 @@
+benchmark,setting,kind,eligible,exporter_above,model_above,h2
+CICIDS2017,"full data, seed 0",raw,7,5,1,holds
+CICIDS2017,"subsample, seed 0",raw,7,5,1,holds
+UNSW-NB15,"full data, seed 0",raw,6,5,0,holds
+UNSW-NB15,"subsample, seed 0",raw,6,6,0,holds

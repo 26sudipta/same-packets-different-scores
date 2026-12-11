@@ -32,6 +32,37 @@ def verdict(df, bench, setting, kind="raw"):
     return int(r["exporter_above"]), int(r["eligible"]), r["h2"]
 
 
+def w3_deltas(W3A, what, base, variant, unit="flow"):
+    """Per arm and model, macro F1 over the fixed classes of the variant minus the base setting."""
+    m = pd.read_csv(W3A / f"{what}_macro.csv")
+    p = m[m["unit"] == unit].pivot_table(index=["benchmark", "arm", "model"], columns="setting",
+                                         values="macro_fixed")
+    return (p[variant] - p[base]).rename("delta").reset_index()
+
+
+def w3_macro_deltas(M, f3, W3A):
+    """Macro F1 changes of the week 3 retraining variants, only for the variants already run."""
+    src = "revision/w3/analysis/{}_macro.csv, flow, fixed classes, mean over the three models"
+    if (W3A / "shortcut_macro.csv").exists():
+        d = w3_deltas(W3A, "shortcut", "all features", "without shortcut fields")
+        changed = sorted(a for a in d["arm"].unique()
+                         # cells/ is committed, preds/ is not: a clean clone must count the same
+                         if (W3A.parent / "shortcut" / "cells" / CIC / a).is_dir())
+        M("WthreeShortArms", str(len(changed)), "revision/w3/shortcut/cells, arms retrained")
+        per_arm = d.groupby("arm")["delta"].mean()
+        M("WthreeShortDropOrig", f3(-per_arm["cic_original"]), src.format("shortcut"))
+        M("WthreeShortDropBccc", f3(-per_arm["bccc2017"]), src.format("shortcut"))
+        rest = d[d["arm"].isin(set(changed) - {"cic_original", "bccc2017"})]
+        M("WthreeShortRestMax", f3(rest["delta"].abs().max()),
+          "revision/w3/analysis/shortcut_macro.csv, largest absolute change of the other retrained arms")
+    if (W3A / "harm_macro.csv").exists():
+        import revision_w3  # noqa: E402  (only for the feature list)
+        M("WthreeHarmFeatures", str(len(revision_w3.CONCEPTS)), "revision_w3.py, CONCEPTS")
+        per_arm = -w3_deltas(W3A, "harm", "all features", "harmonized features").groupby("arm")["delta"].mean()
+        M("WthreeHarmDropMin", f3(per_arm.min()), src.format("harm") + ", smallest per-arm fall")
+        M("WthreeHarmDropMax", f3(per_arm.max()), src.format("harm") + ", largest per-arm fall")
+
+
 def review(M, write, f3, s3, n, pct, word):
     outs = []
     src = "phase11/analysis/"
@@ -137,12 +168,46 @@ def review(M, write, f3, s3, n, pct, word):
         r5d = tuple(verdict(m5, b, "five models", "per_df")[:2] for b in (CIC, UNSW))
         for (a, e_), tag in zip(r5d, ("Cic", "Unsw")):
             M(f"RevFivePerdfAbove{tag}", a, src + "models_h2_verdict.csv")
+    # revision week 3 (revision_w3_analysis.py): retrained variants, rows only once computed
+    W3A = ROOT / "04_Results" / "revision" / "w3" / "analysis"
+    for what, setting, label, benches, tag in (
+            ("shortcut", "without shortcut fields",
+             "TCP window, header, segment fields removed", (CIC,), "Short"),
+            ("harm", "harmonized features", "Harmonized features only", (CIC,), "Harm"),
+            ("convagg", "per conversation, harmonized",
+             "One row per conversation, harmonized", (CIC,), "Conv"),
+            ("episode", "episode held out", "Attack episodes held out whole", (UNSW,), "Epi"),
+            ("full", "full data, seed 0", "Full data, seed 0", (CIC, UNSW), "Full"),
+            ("full", "subsample, seed 0", "Subsample, seed 0 (reference)", (CIC, UNSW),
+             "FullRef")):
+        p = W3A / f"{what}_h2_verdict.csv"
+        if not p.exists():
+            continue
+        wv = pd.read_csv(p)
+        cells = []
+        for b in (CIC, UNSW):
+            if b not in benches:
+                cells.append(None)
+                continue
+            a, e_, h = verdict(wv, b, setting)
+            bt = "Cic" if b == CIC else "Unsw"
+            M(f"Wthree{tag}Above{bt}", a, f"revision/w3/analysis/{what}_h2_verdict.csv")
+            M(f"Wthree{tag}Elig{bt}", e_, f"revision/w3/analysis/{what}_h2_verdict.csv")
+            M(f"Wthree{tag}Htwo{bt}", h, f"revision/w3/analysis/{what}_h2_verdict.csv")
+            r = wv[(wv["benchmark"] == b) & (wv["setting"] == setting) & (wv["kind"] == "raw")].iloc[0]
+            M(f"Wthree{tag}Model{bt}", str(int(r["model_above"])), f"revision/w3/analysis/{what}_h2_verdict.csv")
+            M(f"Wthree{tag}Undecided{bt}", str(int(e_ - a - r["model_above"])),
+              f"revision/w3/analysis/{what}_h2_verdict.csv, eligible minus both directions")
+            cells.append((a, e_))
+        rows.append((label,) + tuple(cells))
+    w3_macro_deltas(M, f3, W3A)
+
     lines = []
     for label, c, u_ in rows:
         cell = lambda v: "n/a" if v is None else v if isinstance(v, str) else f"{v[0]} of {v[1]}"  # noqa: E731
         lines.append(f"{label} & {cell(c)} & {cell(u_)} \\\\\n")
     body = ("\\begin{table}[t]\n\\caption{H2 under robustness settings, grouped split, flow unit, each "
-            "arm's own population: eligible small classes for which the interval of the exporter share "
+            "arm's own population: eligible small classes for which the interval of the release share "
             "minus the model share lies above zero, out of the eligible classes. H2 holds when this is a "
             "strict majority. The rows on thresholds and on left-out arms count the settings in which H2 "
             "holds}\\label{tab:rev-robust}\n\\small\n"

@@ -153,16 +153,17 @@ class Cells:
 
 
 def build(bench, arms, models, root_of, label_fn=None, extra_cols=(), classes=None,
-          ht=None, conv_map=None):
+          ht=None, conv_map=None, tag="main", split="grouped"):
     """Cells of the grouped split for these arms and models. root_of(arm, model) is
     the folder holding <model>_grouped_s<seed>.parquet. label_fn(meta, arm) returns
     record labels (default: the schedule label). conv_map(meta, arm) may replace the
-    conversation id and schedule label (leave-one-out instruments)."""
+    conversation id and schedule label (leave-one-out instruments). tag: cache tag of the
+    arm tables; split: the split name in the prediction file names."""
     t0 = time.time()
     parts = {}
     for arm in arms:
         meta = load_meta(bench, arm, extra_cols.get(arm, ()) if isinstance(extra_cols, dict)
-                         else extra_cols)
+                         else extra_cols, tag=tag)
         if conv_map is not None:
             meta = conv_map(meta, arm)
         y = label_fn(meta, arm) if label_fn else meta["sched"].to_numpy(dtype=object)
@@ -177,7 +178,7 @@ def build(bench, arms, models, root_of, label_fn=None, extra_cols=(), classes=No
         inall = dict(zip(conv_all, meta["in_all"].to_numpy()))
         for model in models:
             for s in SEEDS:
-                p = root_of(arm, model) / f"{model}_grouped_s{s}.parquet"
+                p = root_of(arm, model) / f"{model}_{split}_s{s}.parquet"
                 pr = pd.read_parquet(p)
                 i = pr["i"].to_numpy()
                 cells.add((arm, model, s), conv_all[i], y[i], pr["pred"].astype(str).to_numpy(

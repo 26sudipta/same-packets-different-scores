@@ -1,0 +1,3 @@
+benchmark,arm,cell,n_test,preds_identical
+UNSW-NB15,nf_unsw_v3,rf_grouped_s0,710009,True
+CICIDS2017,lycos,rf_grouped_s0,551354,True

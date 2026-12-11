@@ -1,0 +1,47 @@
+{
+  "name": "revision_retune_diff",
+  "created_utc": "2026-12-07T23:09:04+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/revision_retune.py",
+  "argv": [
+    "diff"
+  ],
+  "params": {
+    "changed": 64
+  },
+  "git": {
+    "commit": "7b4150004c6845f8581304581f4894efc9ba4dee",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/retune/tuning_by_seed.csv",
+      "bytes": 52330,
+      "sha256": "011a0ff801b357be3263b556c19e638e9e1477fe874560ccf8cd24e96c04b180"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/phase5/tuning.csv",
+      "bytes": 12881,
+      "sha256": "ec90f4b42193693190a043a5032236e55b679ffe8443c810436abfe60d0a52bf"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/retune/diff.csv",
+      "bytes": 20053,
+      "sha256": "0b1954381b4931fbf70bc9c634e1d3cc4e959f2ac04cee3e0ef0f4e0045e4ccf"
+    }
+  ]
+}

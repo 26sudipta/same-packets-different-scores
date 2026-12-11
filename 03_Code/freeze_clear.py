@@ -9,6 +9,11 @@ files under 04_Results and the paper's tables and figures are removed before the
 except the inputs and records in KEEP, which no step of the run writes. After the last step,
 --check confirms that every removed file exists again.
 
+The record of each finished run (start_time, end_time, cache_root, cleared.txt,
+regenerated.csv, compare.csv) moves to 04_Results/freeze_run<N> before the next run is
+committed: run_all.sh takes a start_time it finds as "already started" and would skip the
+clear in a fresh clone. Run 3's record moved on 2 Dec 2026.
+
     .venv/bin/python 03_Code/freeze_clear.py           remove; list in 04_Results/freeze/cleared.txt
     .venv/bin/python 03_Code/freeze_clear.py --check   was every removed file written again?
 
@@ -44,6 +49,18 @@ KEEP = [
     "04_Results/manifests/step0.6_tuesday_probe_",
     "04_Results/freeze_run1/",               # record of the first freeze run, 28 Oct 2026
     "04_Results/freeze_run2/",               # record of the second freeze run, 29 Oct 2026
+    "04_Results/freeze_run3/",               # record of the third freeze run, 30 Oct 2026
+    "04_Results/revision/m6/hand_check/",    # gate 3 cases of 2 Dec 2026, read by a person
+    "04_Results/revision/w3/handcheck",      # gate 3 notes with a person's verdicts
+    "04_Results/revision/alignment_audit/review_verdicts_",           # M5 audit, a person's verdicts
+    "04_Results/revision/alignment_audit/second_review_sheet.csv",   # M5 blind second review (C3)
+    "04_Results/revision/alignment_audit/second_review_sheet_fresh.csv",  # fresh blind draw of 11 Dec
+    "04_Results/phase3/hand_check/cic_unsw_reread_",                # a person's re-read of 20 cases (C2)
+    "04_Results/revision/w3/cache_rebuild_check.csv",  # the 1 Dec cache against the freeze
+    "04_Results/revision/w3/repro/",         # its two cells, same check (no step writes them)
+    "04_Results/revision/retune/repro/",     # A2 of 8 Dec: one frozen cell from _cache_w3
+    "04_Results/phase8/rpfill/start_time",   # timing of the 30 Oct RP fill run (run_phase8_rpfill.sh),
+    "04_Results/phase8/rpfill/end_time",     # whose result steps are all in run_all.sh
     "04_Results/phase5/settings.json",       # benign fraction and attack cap, fixed in step 5.3
     "04_Results/phase5/time_trial.csv",      # the step 5.3 time trial that fixed them
     "04_Results/phase7/run_retrain.sh",      # how the Phase 7 retraining was first run
@@ -97,7 +114,12 @@ def check():
             by_stem.setdefault(STAMP.sub("", Path(q).name), []).append(q)
     rows = []
     for p in files:
-        if is_manifest(p):
+        if kept(p):
+            # KEEP grew after this run's clear (8 Dec 2026, freeze4): such a file was restored
+            # from git before the resume, not written by a step, and is reported as that
+            rows.append(dict(path=p, kind="kept, restored", written_again=(ROOT / p).is_file(),
+                             new_record=""))
+        elif is_manifest(p):
             new = sorted(by_stem.get(STAMP.sub("", Path(p).name), []),
                          key=lambda q: Path(q).parent != Path(p).parent)   # same folder first
             rows.append(dict(path=p, kind="manifest", written_again=bool(new),
@@ -112,8 +134,12 @@ def check():
                  != t["path"].map(lambda q: str(Path(q).parent)))]
     new = [p for p in untracked if not is_manifest(p) and not p.startswith("04_Results/freeze/")]
     miss = t[~t["written_again"]]
-    print(f"{len(t)} removed files: {int(t['written_again'].sum())} written again, "
-          f"{len(miss)} not")
+    restored = t[t["kind"] == "kept, restored"]
+    print(f"{len(t)} removed files: {int(t['written_again'].sum()) - int(restored['written_again'].sum())} "
+          f"written again, {int(restored['written_again'].sum())} kept and restored from git, {len(miss)} "
+          "missing")
+    for p in restored["path"]:
+        print("  kept, restored (not regenerated):", p)
     for _, r in moved.iterrows():
         print(f"  record moved: {r['path']} -> {r['new_record']}")
     for p in miss["path"]:

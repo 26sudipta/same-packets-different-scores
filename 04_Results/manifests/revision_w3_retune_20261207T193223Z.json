@@ -1,0 +1,61 @@
+{
+  "name": "revision_w3_retune",
+  "created_utc": "2026-12-07T19:32:23+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/revision_w3_analysis.py",
+  "argv": [
+    "retune",
+    "--boot",
+    "50",
+    "--retuned-root",
+    "04_Results/phase5/preds"
+  ],
+  "params": {
+    "boot": 50,
+    "retuned_root": "04_Results/phase5/preds"
+  },
+  "git": {
+    "commit": "7b4150004c6845f8581304581f4894efc9ba4dee",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/retune/analysis_selfcheck/retune_h2.csv",
+      "bytes": 9029,
+      "sha256": "1f33d0aa0072a9dd05acc904cb7af59992921cc724d97ec0110641a0bee8b41d"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/retune/analysis_selfcheck/retune_h2_verdict.csv",
+      "bytes": 331,
+      "sha256": "d59b1778e5f2d5751b91101b0f85d9e708b3a750592b5b37d27ea7fa39b520c7"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/retune/analysis_selfcheck/retune_h4.csv",
+      "bytes": 1482,
+      "sha256": "c1544f42a4e32f0b5a355f6b5a7450561b2894c9d61ceaf1358fc29a518d72a7"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/retune/analysis_selfcheck/retune_rq3.csv",
+      "bytes": 33735,
+      "sha256": "b920ef82deda12b2b7883136d5b4f3161745eb38699b6a069392cfc8ad468d64"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/retune/analysis_selfcheck/retune_decision.csv",
+      "bytes": 518,
+      "sha256": "db1a893cea942738cf8c6ea56eebe682d0da7dfcf67d72bccf95bdb820194a0c"
+    }
+  ]
+}

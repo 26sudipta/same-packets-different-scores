@@ -1,0 +1,42 @@
+{
+  "script": "03_Code/feedback_alignment_audit.py",
+  "n": 300,
+  "seed": 20261202,
+  "budget_by_benchmark": {
+    "CICIDS2017": 150,
+    "UNSW-NB15": 150
+  },
+  "floor": 2,
+  "allocation": "floor, then proportional to sqrt(population), capped, largest remainder",
+  "draw": "SHA-256 of seed|bench|day|key|cs (6 decimals), smallest hashes first, per stratum",
+  "gap_T": 15.0,
+  "frame_conversations": {
+    "CICIDS2017|Monday": 339147,
+    "CICIDS2017|Tuesday": 292750,
+    "CICIDS2017|Wednesday": 467619,
+    "CICIDS2017|Thursday": 341110,
+    "CICIDS2017|Friday": 519307,
+    "UNSW-NB15|2015-01-22": 994753,
+    "UNSW-NB15|2015-02-18": 1030958
+  },
+  "strata": 67,
+  "strata_with_one_case": 3,
+  "parameters": {
+    "near-low": 0.5,
+    "near-high": 2.0,
+    "window-edge": 60.0,
+    "start-gap": 2.0,
+    "unflagged-review-frac": 0.25,
+    "max-nondef-check": 2000
+  },
+  "frozen_dir": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/instrument",
+  "gt_check": true,
+  "note": "Not an error rate. Human fields are blank; no case is called correct.",
+  "cases": 300,
+  "review_selected": 109,
+  "tiers": {
+    "none": 255,
+    "B": 45
+  },
+  "seconds": 37.4
+}

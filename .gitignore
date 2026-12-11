@@ -1,5 +1,6 @@
 # Python environment and caches
 .venv/
+.venv-m6/
 venv/
 __pycache__/
 *.pyc
@@ -40,3 +41,19 @@ Research_paper/
 .~lock.*
 05_Paper/main.pdf
 05_Paper/main_build.log
+
+# Run state of the step drivers (markers, not results)
+04_Results/**/steps/
+
+# Private or scratch, kept out of git (decided 2 Dec 2026)
+Major Feedback Based on your Paper.pdf
+Peer_Review_IJIS_Harsh_30Oct2026.docx
+Response_to_Review_IJIS_30Oct2026.md
+OpenPGP_signature.asc
+_rev_tmp/
+_rp_tmp/
+_review_tmp/
+nfstream-*.csv
+05_Paper/springer/*.pdf
+05_Paper/cose/*.pdf
+*.spl

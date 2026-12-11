@@ -3,6 +3,18 @@ NcountChecks,23,count_check.csv rows
 NcountChecksMatched,All,count_check.csv match
 NcicRows,"2{,}830{,}743","release_inventory.csv rows, cic_original"
 NbcccOffset,4,"release_inventory.csv utc_offset_hours, bccc2017, hours behind UTC"
+NgridRecMinCic,"367{,}819","phase5/feature_table.csv records, lycos"
+NgridRecMinCicArm,LYCOS,"phase5/feature_table.csv records, lycos"
+NgridRecMaxCic,"567{,}966","phase5/feature_table.csv records, nfs2023_te"
+NgridRecMaxCicArm,NFS-2023-TE,"phase5/feature_table.csv records, nfs2023_te"
+NfeatMinCic,58,phase5/feature_table.csv n_features
+NfeatMaxCic,115,phase5/feature_table.csv n_features
+NgridRecMinUnsw,"536{,}550","phase5/feature_table.csv records, nf_unsw_v3"
+NgridRecMinUnswArm,NF-UNSW-NB15-v3,"phase5/feature_table.csv records, nf_unsw_v3"
+NgridRecMaxUnsw,"793{,}938","phase5/feature_table.csv records, cic_unsw"
+NgridRecMaxUnswArm,CIC-UNSW-NB15,"phase5/feature_table.csv records, cic_unsw"
+NfeatMinUnsw,39,phase5/feature_table.csv n_features
+NfeatMaxUnsw,77,phase5/feature_table.csv n_features
 NbcccWindowsSame,four,"release_clock.csv, BCCC start = LYCOS start"
 NbcccWindows,six,"release_clock.csv, windows"
 NunswOffsetShareA,99.97,phase3/unsw_clock_offset.csv
@@ -23,7 +35,9 @@ SetMinTest,20,"phase5_analysis.py MIN_TEST_CONVS, phase6_rq3.py MIN_CONV"
 SetTailMs,10,agreement.py TAIL_DUR
 SetBoot,"1{,}000","boot in the latest phase4_agreement, phase5_analysis and phase7_rq4 manifests"
 NhandCases,60,tests/fixtures/handcheck_*_cases.csv rows
-NhandPerBench,20,tests/fixtures/handcheck_*_cases.csv rows per benchmark
+NhandPerDay,20,"tests/fixtures/handcheck_*_cases.csv rows per file, one file per day"
+NhandCicDays,one,"tests/fixtures, CICIDS2017 days"
+NhandUnswDays,two,"tests/fixtures, UNSW-NB15 days"
 NactiveTimeout,120,"phase4/arm_durations.csv, longest record of the six CICIDS2017 arms other than BCCC"
 NsweepCicStableMin,5,"phase3/all_gap_sweep.csv, CICIDS2017 scored classes unchanged"
 NsweepCicStableMax,30,"phase3/all_gap_sweep.csv, CICIDS2017 scored classes unchanged"
@@ -60,6 +74,8 @@ RQoneConvJaccardMin,0.997,phase4/agreement_matrix.csv
 RQoneConvJaccardMax,1.000,phase4/agreement_matrix.csv
 RQoneFlowJaccardMin,0.649,phase4/agreement_matrix.csv
 RQoneFlowJaccardMax,0.999,phase4/agreement_matrix.csv
+RQoneFlowJaccardFourMin,0.977,phase4/agreement_matrix.csv
+RQoneFlowJaccardOtherMax,0.855,phase4/agreement_matrix.csv
 RQoneFlowRatio,1.54,phase4/flows_per_conv.csv
 RQoneFlowsMin,"1{,}837{,}498",phase4/flows_per_conv.csv
 RQoneFlowsMinArm,LYCOS,phase4/flows_per_conv.csv
@@ -245,6 +261,8 @@ RQtwoUnswWithoutCicLead,Shellcode and Analysis,"phase5/share_contrasts.csv witho
 RQtwoUnswWithoutCicLeadN,two,phase5/share_contrasts.csv without_cic_unsw
 RQtwoUnswWithoutCicModel,Generic and DoS,"phase5/share_contrasts.csv without_cic_unsw, interval below zero"
 RQtwoUnswWithoutCicUndecided,Backdoor and Worms,phase5/share_contrasts.csv without_cic_unsw
+RQtwoOverallAll,supported,"RQtwoHtwoCic and RQtwoHtwoUnsw: supported when H2 holds in both benchmarks, mixed in one"
+RQtwoOverallProtocol,mixed,"RQtwoHtwoCic and RQtwoUnswWithoutCicHtwo: supported when H2 holds in both benchmarks, mixed in one"
 RQtwoWFlow,0.886,phase5/kendall_w.csv
 RQtwoWFlowLo,0.780,phase5/kendall_w.csv
 RQtwoWFlowHi,0.919,phase5/kendall_w.csv
@@ -326,6 +344,7 @@ RQfiveReverse,three,phase8/verdicts_sched.csv
 RQfiveContradicted,two,phase8/verdicts_sched.csv
 RQfiveNotObtained,zero,phase8/verdicts_sched.csv
 RQfiveNotSupported,two,"phase8/verdicts_sched.csv, not supported other than by construction"
+RevFiveReverseProxy,two,"phase8/verdicts_sched.csv, reversals whose conversation step uses a proxy release"
 RQoneThuWithinMin,0.981,"phase4/alpha_pairs.csv Thursday labels multiclass, pairs of arms, minimum within CIC original, WTMC, LYCOS, BCCC"
 RQoneThuGroupTwo,1.000,"phase4/alpha_pairs.csv Thursday labels multiclass, pairs of arms, CRiSIS-2022 with NFS-2023-nTE"
 RQoneThuCrossMin,0.159,"phase4/alpha_pairs.csv Thursday labels multiclass, pairs of arms, between the two groups"
@@ -583,6 +602,53 @@ RevFiveLrLowest,10,"phase11/analysis/models_macro.csv, arms where logistic regre
 RevFiveArms,10,phase11/analysis/models_macro.csv
 RevFivePerdfAboveCic,4,phase11/analysis/models_h2_verdict.csv
 RevFivePerdfAboveUnsw,4,phase11/analysis/models_h2_verdict.csv
+WthreeShortAboveCic,6,revision/w3/analysis/shortcut_h2_verdict.csv
+WthreeShortEligCic,7,revision/w3/analysis/shortcut_h2_verdict.csv
+WthreeShortHtwoCic,holds,revision/w3/analysis/shortcut_h2_verdict.csv
+WthreeShortModelCic,1,revision/w3/analysis/shortcut_h2_verdict.csv
+WthreeShortUndecidedCic,0,"revision/w3/analysis/shortcut_h2_verdict.csv, eligible minus both directions"
+WthreeHarmAboveCic,4,revision/w3/analysis/harm_h2_verdict.csv
+WthreeHarmEligCic,7,revision/w3/analysis/harm_h2_verdict.csv
+WthreeHarmHtwoCic,holds,revision/w3/analysis/harm_h2_verdict.csv
+WthreeHarmModelCic,2,revision/w3/analysis/harm_h2_verdict.csv
+WthreeHarmUndecidedCic,1,"revision/w3/analysis/harm_h2_verdict.csv, eligible minus both directions"
+WthreeConvAboveCic,0,revision/w3/analysis/convagg_h2_verdict.csv
+WthreeConvEligCic,7,revision/w3/analysis/convagg_h2_verdict.csv
+WthreeConvHtwoCic,does not hold,revision/w3/analysis/convagg_h2_verdict.csv
+WthreeConvModelCic,4,revision/w3/analysis/convagg_h2_verdict.csv
+WthreeConvUndecidedCic,3,"revision/w3/analysis/convagg_h2_verdict.csv, eligible minus both directions"
+WthreeEpiAboveUnsw,5,revision/w3/analysis/episode_h2_verdict.csv
+WthreeEpiEligUnsw,5,revision/w3/analysis/episode_h2_verdict.csv
+WthreeEpiHtwoUnsw,holds,revision/w3/analysis/episode_h2_verdict.csv
+WthreeEpiModelUnsw,0,revision/w3/analysis/episode_h2_verdict.csv
+WthreeEpiUndecidedUnsw,0,"revision/w3/analysis/episode_h2_verdict.csv, eligible minus both directions"
+WthreeFullAboveCic,5,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullEligCic,7,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullHtwoCic,holds,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullModelCic,1,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullUndecidedCic,1,"revision/w3/analysis/full_h2_verdict.csv, eligible minus both directions"
+WthreeFullAboveUnsw,5,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullEligUnsw,6,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullHtwoUnsw,holds,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullModelUnsw,0,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullUndecidedUnsw,1,"revision/w3/analysis/full_h2_verdict.csv, eligible minus both directions"
+WthreeFullRefAboveCic,5,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefEligCic,7,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefHtwoCic,holds,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefModelCic,1,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefUndecidedCic,1,"revision/w3/analysis/full_h2_verdict.csv, eligible minus both directions"
+WthreeFullRefAboveUnsw,6,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefEligUnsw,6,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefHtwoUnsw,holds,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefModelUnsw,0,revision/w3/analysis/full_h2_verdict.csv
+WthreeFullRefUndecidedUnsw,0,"revision/w3/analysis/full_h2_verdict.csv, eligible minus both directions"
+WthreeShortArms,5,"revision/w3/shortcut/cells, arms retrained"
+WthreeShortDropOrig,0.062,"revision/w3/analysis/shortcut_macro.csv, flow, fixed classes, mean over the three models"
+WthreeShortDropBccc,0.031,"revision/w3/analysis/shortcut_macro.csv, flow, fixed classes, mean over the three models"
+WthreeShortRestMax,0.004,"revision/w3/analysis/shortcut_macro.csv, largest absolute change of the other retrained arms"
+WthreeHarmFeatures,15,"revision_w3.py, CONCEPTS"
+WthreeHarmDropMin,0.011,"revision/w3/analysis/harm_macro.csv, flow, fixed classes, mean over the three models, smallest per-arm fall"
+WthreeHarmDropMax,0.071,"revision/w3/analysis/harm_macro.csv, flow, fixed classes, mean over the three models, largest per-arm fall"
 RevEqCicFlowTwo,63,"phase11/analysis/equivalence.csv, per class, margin 0.02"
 RevEqCicFlowFive,74,"phase11/analysis/equivalence.csv, per class, margin 0.05"
 RevEqMacCicFlowFive,65,"phase11/analysis/equivalence.csv, macro, margin 0.05"
@@ -694,3 +760,183 @@ RevFullFoneMaxAbs,0.288,"phase11/analysis/full.csv, flow, own, attack classes"
 RevFullPrecMaxFall,0.193,phase11/analysis/full.csv
 RevFullFuzzRecallMin,0.331,"phase11/analysis/full.csv, UNSW-NB15 Fuzzers, smallest recall fall"
 RevFullFuzzRecallMax,0.494,"phase11/analysis/full.csv, UNSW-NB15 Fuzzers, largest recall fall"
+RefVoteUnswCicLost,"6{,}836","revision/referee/vote_disagreement.csv, CIC-UNSW-NB15, summed over models and seeds"
+RefVoteUnswN,"254{,}964","revision/referee/vote_disagreement.csv, true attack conversations, summed over models and seeds"
+RefVoteUnswCicPct,2.68,"revision/referee/vote_disagreement.csv, CIC-UNSW-NB15, percent"
+RefVoteBcccPct,0.34,"revision/referee/vote_disagreement.csv, BCCC, percent"
+RefVoteOrigPct,0.21,"revision/referee/vote_disagreement.csv, CIC original, percent"
+RefVoteRestN,139,"revision/referee/vote_disagreement.csv, most lost votes in any of the other seven releases"
+RefVoteRestPct,0.05,"revision/referee/vote_disagreement.csv, largest share in any of the other seven releases"
+RefVoteXssN,995,"revision/referee/vote_disagreement.csv, Web XSS test conversations per release and model, summed over seeds"
+RefVoteXssBcccMin,63,"revision/referee/vote_disagreement.csv, BCCC, random forest and LightGBM, percent"
+RefVoteXssBcccMax,64,"revision/referee/vote_disagreement.csv, BCCC, random forest and LightGBM, percent"
+RefVoteXssOrigMin,10,"revision/referee/vote_disagreement.csv, CIC original, lowest model, percent"
+RefVoteXssOrigMax,39,"revision/referee/vote_disagreement.csv, CIC original, highest model, percent"
+RefEqCicFlowEquiv,559,"phase11/analysis/equivalence.csv, per class, equivalent at 0.05"
+RefEqCicFlowBeyond,175,"phase11/analysis/equivalence.csv, per class, 90 percent interval beyond 0.05"
+RefEqCicFlowUndecided,22,"phase11/analysis/equivalence.csv, per class, neither"
+RefEqCicConvEquiv,633,"phase11/analysis/equivalence.csv, per class, equivalent at 0.05"
+RefEqCicConvBeyond,101,"phase11/analysis/equivalence.csv, per class, 90 percent interval beyond 0.05"
+RefEqCicConvUndecided,22,"phase11/analysis/equivalence.csv, per class, neither"
+RefEqUnswFlowEquiv,21,"phase11/analysis/equivalence.csv, per class, equivalent at 0.05"
+RefEqUnswFlowBeyond,62,"phase11/analysis/equivalence.csv, per class, 90 percent interval beyond 0.05"
+RefEqUnswFlowUndecided,7,"phase11/analysis/equivalence.csv, per class, neither"
+RefEqUnswConvEquiv,34,"phase11/analysis/equivalence.csv, per class, equivalent at 0.05"
+RefEqUnswConvBeyond,40,"phase11/analysis/equivalence.csv, per class, 90 percent interval beyond 0.05"
+RefEqUnswConvUndecided,16,"phase11/analysis/equivalence.csv, per class, neither"
+RefEqFtpLo,$-0.087$,"phase11/analysis/equivalence.csv, random forest, FTP-Patator, CIC original minus WTMC-2021, conversation unit"
+RefEqFtpHi,$-0.076$,"phase11/analysis/equivalence.csv, same row, upper end"
+RefFivePreSame,14,"revision/rq5_posthoc.csv, post hoc decidable comparisons that survive the pre-registered rules"
+RefTuneOverlapPct,30,"revision/referee/tuning_overlap.csv, seed 0 validation conversations in the test set of seeds 1 to 4, mean over primary arms and seeds, percent"
+RefRetuneCells,120,"revision/retune/diff.csv, arm, model and seed cells of seeds 1 to 4"
+RefRetuneChanged,64,"revision/retune/diff.csv, cells whose own tuning chose another setting"
+WtwoMargin,0.01,"revision/rq5_posthoc.csv, revision_w2.MARGIN"
+WtwoComparisons,24,"revision/rq5_posthoc.csv, rows after merging mirrors"
+WtwoMerged,two,"revision/rq5_posthoc.csv, merged rows"
+WtwoDecided,20,revision/rq5_posthoc.csv
+WtwoSurvive,nine,revision/rq5_posthoc.csv
+WtwoBelowHalf,three,revision/rq5_posthoc.csv
+WtwoZero,five,revision/rq5_posthoc.csv
+WtwoReverse,two,revision/rq5_posthoc.csv
+WtwoContra,one,revision/rq5_posthoc.csv
+WtwoUndecided,zero,revision/rq5_posthoc.csv
+WtwoChanged,eight,"revision/rq5_posthoc.csv, verdict differs from the pre-registered one"
+WtwoRatioBot,8,"revision/rq5_posthoc.csv, conversation gap over published gap, percent"
+WtwoRatioXss,32,"revision/rq5_posthoc.csv, conversation gap over published gap, percent"
+WtwoRatioThuNteCic,30,"revision/rq5_posthoc.csv, conversation gap over published gap, percent"
+WtwoRatioWorms,85,"revision/rq5_posthoc.csv, conversation gap over published gap, percent"
+WtwoRatioLda,106,"revision/rq5_posthoc.csv, conversation gap over published gap, percent"
+WtwoRoneMaxPub,0.001,"revision/rq5_posthoc.csv, larger published R1 gap of the random forest and the decision tree"
+WtwoRatioTueMin,81,"revision/rq5_posthoc.csv, R5 Tuesday rows"
+WtwoRatioTueMax,82,"revision/rq5_posthoc.csv, R5 Tuesday rows"
+WthreeHtPreSurvive,16,"phase8/verdicts_sched_ht.csv, pre-registered rules"
+WthreeHtPreChanged,two,"phase8/verdicts_sched_ht.csv, against verdicts_sched.csv"
+WthreeHtQthreeGap,0.0002,"phase8/verdicts_sched_ht.csv, R3 Q3 conversation gap, four decimals (0.000 at three)"
+WthreeHtQthreePub,0.200,phase8/verdicts_sched_ht.csv
+WthreeHtThuNteTe,0.670,phase8/verdicts_sched_ht.csv
+WthreeHtSurvive,ten,revision/rq5_posthoc_ht.csv
+WthreeHtBelowHalf,two,revision/rq5_posthoc_ht.csv
+WthreeHtZero,five,revision/rq5_posthoc_ht.csv
+WthreeHtReverse,two,revision/rq5_posthoc_ht.csv
+WthreeHtContra,one,revision/rq5_posthoc_ht.csv
+WthreeHtChanged,one,"revision/rq5_posthoc.csv against rq5_posthoc_ht.csv, counted comparisons"
+WthreeHtRatioThuNteCic,153,"revision/rq5_posthoc_ht.csv, conversation gap over published gap, percent"
+WtwoGapsN,21,"revision/published_gaps.csv, directional claims"
+WtwoGapsMedian,0.128,"revision/published_gaps.csv, median absolute published gap"
+WtwoGapsQone,0.051,"revision/published_gaps.csv, lower quartile"
+WtwoGapsBelowTwo,two,"revision/published_gaps.csv, absolute gap below 0.02"
+WtwoGapsRest,19,"revision/published_gaps.csv, absolute gap 0.02 or more"
+WtwoGapsRestMin,0.047,"revision/published_gaps.csv, smallest absolute gap of 0.02 or more"
+WtwoRangeSlowhttp,0.033,"revision/f1_ranges.csv, flow, release means"
+WtwoRangeSlowloris,0.027,"revision/f1_ranges.csv, flow, release means"
+WtwoRangeSsh,0.330,"revision/f1_ranges.csv, flow, release means"
+WtwoRangeBot,0.332,"revision/f1_ranges.csv, flow, release means"
+WtwoRangeXss,0.345,"revision/f1_ranges.csv, flow, release means"
+WtwoRangeGeneric,0.408,revision/f1_ranges.csv
+WtwoXssMean,0.285,"revision/f1_ranges.csv, mean over arms, models, seeds"
+WtwoWebBfMean,0.713,revision/f1_ranges.csv
+WtwoByteFamilyMin,99.99,"revision/byte_conservation.csv, BCCC, CRiSIS-2022, WTMC-2021 pairs, exact"
+WtwoByteLycos,93,"revision/byte_conservation.csv, exact"
+WtwoByteOrigAll,61,"revision/byte_conservation.csv, exact"
+WtwoByteOrigAttack,23,"revision/byte_conservation.csv, exact, attack"
+WtwoByteOrigBenign,81,"revision/byte_conservation.csv, exact, benign"
+WtwoByteTeExact,77,"revision/byte_conservation.csv, exact"
+WtwoByteTeOne,90,"revision/byte_conservation.csv, within 1 percent"
+WtwoByteTeLess,22.6,"revision/byte_conservation.csv, TE fewer bytes than nTE"
+WtwoByteTeLessSplit,97,"revision/byte_conservation.csv, of those, TE has more records"
+WtwoByteNfsCross,24,"revision/byte_conservation.csv, median relative difference, NFStream against CICFlowMeter family"
+WtwoByteUnswVthree,91,"revision/byte_conservation.csv, exact"
+WtwoByteUnswVthreeAttackFive,92,"revision/byte_conservation.csv, attack, within 5 percent"
+WthreePktFamilyMin,99.9,"revision/packet_conservation_full.csv, BCCC, CRiSIS-2022, WTMC-2021 pairs, exact"
+WthreePktOrigExact,79,"revision/packet_conservation_full.csv, exact against WTMC-2021"
+WthreePktOrigFewer,16,"revision/packet_conservation_full.csv, share of conversations where WTMC-2021 holds more packets"
+WthreePktOrigMore,5.1,"revision/packet_conservation_full.csv, share where this release holds more packets than WTMC-2021"
+WthreePktLycosExact,59,"revision/packet_conservation_full.csv, exact against WTMC-2021"
+WthreePktLycosFewer,41,"revision/packet_conservation_full.csv, share of conversations where WTMC-2021 holds more packets"
+WthreePktLycosMore,0.0,"revision/packet_conservation_full.csv, share where this release holds more packets than WTMC-2021"
+WthreePktNteExact,64,"revision/packet_conservation_full.csv, exact against WTMC-2021"
+WthreePktNteFewer,36,"revision/packet_conservation_full.csv, share of conversations where WTMC-2021 holds more packets"
+WthreePktNteMore,0.0,"revision/packet_conservation_full.csv, share where this release holds more packets than WTMC-2021"
+WthreePktTeExact,41,"revision/packet_conservation_full.csv, exact against WTMC-2021"
+WthreePktTeFewer,59,"revision/packet_conservation_full.csv, share of conversations where WTMC-2021 holds more packets"
+WthreePktTeMore,0.0,"revision/packet_conservation_full.csv, share where this release holds more packets than WTMC-2021"
+WthreePktMoreMaxN,25,"revision/packet_conservation_full.csv, most conversations in which LYCOS or an NFS-2023 release holds more packets than WTMC-2021"
+WthreePktTeNteExact,76,"revision/packet_conservation_full.csv, exact"
+WthreePktTeNteFewer,24,"revision/packet_conservation_full.csv, nTE holds more"
+WthreePktTeNteMore,0.00,"revision/packet_conservation_full.csv, TE holds more"
+WthreePktUnswVthree,97,"revision/packet_conservation_full.csv, exact"
+WthreePktUnswCic,28,"revision/packet_conservation_full.csv, exact"
+WthreePktUnswCicFewer,71,"revision/packet_conservation_full.csv, original (deduplicated) holds more packets than CIC-UNSW-NB15"
+WthreePktUnswCicFive,77,"revision/packet_conservation_full.csv, within 5 percent"
+MfivePcapPackets,"13{,}788{,}878","revision/m5_pcap/summary.csv, packets in the Wednesday capture"
+MfivePcapConv,"539{,}753","revision/m5_pcap/summary.csv, conversations built from packets"
+MfivePcapInstConv,"467{,}619","revision/m5_pcap/summary.csv, instrument conversations, Wednesday"
+MfivePcapOneToOne,92.0,"revision/m5_pcap/summary.csv, share of instrument conversations matching exactly one packet conversation"
+MfivePcapMerged,7.9,"revision/m5_pcap/summary.csv, share spanning two or more packet conversations"
+MfivePcapNoMatchN,281,revision/m5_pcap/summary.csv
+MfivePcapOffset,0.5,"revision/m5_pcap/summary.csv, median of first packet minus instrument start, seconds"
+MfivePcapCoverMin,99.77,"revision/m5_pcap/coverage.csv, lowest release coverage, TCP or UDP"
+MfivePcapCoverMinRelease,BCCC-CIC-IDS2017,revision/m5_pcap/coverage.csv
+WtwoAcOneCic,0.995,revision/ac1.csv
+WtwoAcOneUnsw,0.986,revision/ac1.csv
+WtwoSpecXss,0.520,revision/specific_agreement.csv
+WtwoSpecWebBf,0.589,revision/specific_agreement.csv
+WtwoSpecSlowhttp,0.703,revision/specific_agreement.csv
+WtwoSpecSlowloris,0.840,revision/specific_agreement.csv
+WtwoSpecCicBenign,0.997,revision/specific_agreement.csv
+WtwoSpecBackdoor,0.220,revision/specific_agreement.csv
+WtwoSpecAnalysis,0.560,revision/specific_agreement.csv
+WtwoSpecUnswBenign,0.993,revision/specific_agreement.csv
+WtwoSpecAboveCic,seven,"revision/specific_agreement.csv, attack classes with 100 or more ratings, at least 0.95"
+WtwoSpecNCic,eleven,"revision/specific_agreement.csv, attack classes with 100 or more ratings"
+WtwoSpecAboveUnsw,one,"revision/specific_agreement.csv, attack classes with 100 or more ratings, at least 0.95"
+WtwoSpecNUnsw,nine,"revision/specific_agreement.csv, attack classes with 100 or more ratings"
+WtwoSeedAboveCic,six,revision/seedboot_h2_verdict.csv
+WtwoSeedEligCic,seven,revision/seedboot_h2_verdict.csv
+WtwoSeedEqCicFlowFive,73,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+WtwoConvEqCicFlowFive,74,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+WtwoSeedEqCicConvFive,83,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+WtwoConvEqCicConvFive,84,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+WtwoSeedAboveUnsw,six,revision/seedboot_h2_verdict.csv
+WtwoSeedEligUnsw,six,revision/seedboot_h2_verdict.csv
+WtwoSeedEqUnswFlowFive,22,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+WtwoConvEqUnswFlowFive,23,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+WtwoSeedEqUnswConvFive,36,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+WtwoConvEqUnswConvFive,38,"revision/seedboot_equivalence.csv, per class, margin 0.05"
+HandRereadPairAgree,17,"phase3/hand_check/cic_unsw_reread_sudipta.csv, pairing_ok yes"
+HandRereadPairOther,three,"phase3/hand_check/cic_unsw_reread_sudipta.csv, pairing_ok no, all on exact duplicates"
+AuditCases,300,revision/alignment_audit/audit_cases.csv
+AuditStrata,67,"revision/alignment_audit/audit_cases.csv, strata"
+AuditFlagged,45,"revision/alignment_audit/audit_cases.csv, review tier B"
+AuditReviewed,109,revision/alignment_audit/review_summary.csv
+AuditDirErr,two,"revision/alignment_audit/review_summary.csv, initiator direction"
+AuditUpper,4.8,"revision/alignment_audit/review_summary.csv, one-sided 95 percent, up"
+AuditDirUpper,5.4,"revision/alignment_audit/review_summary.csv, direction, up"
+AuditSecond,20,revision/alignment_audit/second_review_sheet_fresh.csv
+AuditSecondAgree,19,"revision/alignment_audit/second_review_sheet_fresh.csv, same overall verdict"
+MsixAzeroFlows,"503{,}140","revision/m6/map_stats.csv, equals count_check.csv"
+MsixAoneFlows,"865{,}413","revision/m6/map_stats.csv, equals count_check.csv"
+MsixHandCases,60,"revision/m6/hand_check/*.txt, cases"
+MsixKtwoEmpty,"73{,}537",revision/m6/map_stats.csv
+MsixHulkAzero,"158{,}599",revision/m6/map_by_class.csv
+MsixHulkKtwo,"85{,}053",revision/m6/map_by_class.csv
+MsixHulkConvAzero,"158{,}517","revision/m6/map_by_class.csv, conversations"
+MsixHulkConvKtwo,"84{,}980","revision/m6/map_by_class.csv, conversations"
+MsixHulkCovKtwo,53.6,"revision/m6/map_by_class.csv, K2 over A0, percent"
+MsixCovMinOther,99.9,"revision/m6/map_by_class.csv, lowest coverage of any other run and class, percent, rounded down"
+MsixGoldBase,0.984,"revision/m6/knob_shares.csv, A0, flow"
+MsixGoldFin,0.771,"revision/m6/knob_shares.csv, A1, flow"
+MsixBenignBase,0.998,"revision/m6/knob_shares.csv, A0, flow"
+MsixBenignFin,0.964,"revision/m6/knob_shares.csv, A1, flow"
+MsixHulkConvBase,0.999,"revision/m6/knob_shares.csv, A0"
+MsixHulkConvFin,0.963,"revision/m6/knob_shares.csv, A1"
+MsixBaseMin,0.979,"revision/m6/knob_shares.csv, A0, flow, lowest class"
+MsixFinSlowMax,0.002,"revision/m6/knob_shares.csv, A1, slow DoS, both units"
+MsixGoldRelRange,0.217,"revision/f1_ranges.csv, flow, release means"
+MsixOtherMax,0.012,"revision/m6/knob_shares.csv, K1 to K3, largest |change|"
+MsixOtherMaxConv,0.001,"revision/m6/knob_shares.csv, K1 to K3, conversation unit, largest |change|"
+MsixHulkIdleShare,0.636,"revision/m6/knob_shares.csv, K2, flow, own"
+MsixHulkIdleDelta,0.001,"revision/m6/knob_shares.csv, K2, flow, own"
+MsixOtherAbove,three,"revision/m6/knob_shares.csv, K1 to K3, flow, own: setting share above model share"
+MsixOtherPairs,15,"revision/m6/knob_shares.csv, K1 to K3 times classes"
+MsixMinTest,"1{,}170","revision/m6/knob_shares.csv, fewest test conversations of a class in a cell"

@@ -1,0 +1,118 @@
+%% Body of the supplementary material (05_Paper/springer/supplement.tex). Moved here from the paper
+%% on 2 December 2026 (tracker, "Length and supplement"): the per-class variance table (formerly
+%% Table 7), the residual table (formerly Table 11) and Appendices B to D. The text of Appendices B
+%% to D is unchanged; only the cross-references to the paper changed. Numbers are macros or protocol
+%% constants (\setnum, \litnum, \docnum).
+\section*{About this Online Resource}
+
+This Online Resource belongs to the manuscript ``Same traffic, different scores''. It holds the tables and appendices that the review of the manuscript asked to move out of the main text. References to sections, equations, tables and figures without the prefix S point to the paper and carry its numbers; references with the prefix S point here. The paper cites each item below by the number it has here.
+
+\begin{itemize}
+\item Table~\ref{tab:rq2-shares}, variance shares per class, was Table~\docnum{7} of the paper (Section~\ref{sec:rq2}).
+\item Table~\ref{tab:rq4-residual}, the classes with a large residual, was Table~\docnum{11} (Section~\ref{sec:rq4}).
+\item Sections~\ref{app:models} to \ref{app:tsweep} were Appendices B to D, with Tables~\ref{tab:hyper} to \ref{tab:tsweep}. Appendix A, the instrument step by step, stays in the paper.
+\item Section~\ref{app:fpc} is new: the records per conversation of every class, in two figures (Section~\ref{sec:rq1}).
+\item Section~\ref{app:votes} is new: the attack conversations whose multiclass vote differs from the event of Eq.~\eqref{eq:convrecall} (Section~\ref{sec:problem}).
+\item Section~\ref{app:card} is new: a worked release card for producers of a flow release (Section~\ref{sec:discussion}).
+\end{itemize}
+
+\section{Variance shares per class}\label{app:shares}
+
+Table~\ref{tab:rq2-shares} gives, for every scored class, the share of the variance in per-class F1 that belongs to the release, the model, their interaction and the seed, with the contrast of the release share over the model share that H2 is judged on (Section~\ref{sec:rq2}). Section~\ref{sec:rq2} states what it shows and cites it by number.
+
+\input{../tables/rq2_shares.tex}
+
+\section{Classes with a large residual release effect}\label{app:residual}
+
+Table~\ref{tab:rq4-residual} lists the classes that keep a large release effect when each conversation is scored once, by the rule of Section~\ref{sec:rq4method}. Section~\ref{sec:rq4} discusses them.
+
+\input{../tables/rq4_residual.tex}
+
+\section{Models, hyperparameters and seeds}\label{app:models}
+
+All models are from scikit-learn and LightGBM at the versions pinned with the code. The random forest has \setnum{100} trees. LightGBM has \setnum{200} boosting rounds, an L2 penalty of \setnum{1} on leaf values, and deterministic, row-wise training. The multilayer perceptron applies a signed log transform and standard scaling, and trains with early stopping for at most \setnum{50} epochs in batches of \setnum{512}. Each model's grid has \SetGridSize{} settings: for the random forest, maximum depth unlimited or \setnum{20} crossed with a minimum of \setnum{1} or \setnum{3} samples per leaf; for LightGBM, \setnum{31} or \setnum{127} leaves crossed with a learning rate of \setnum{0.1} or \setnum{0.05}; for the multilayer perceptron, one hidden layer of \setnum{64} units or two of \setnum{128} and \setnum{64}, crossed with an L2 penalty of \setnum{0.0001} or \setnum{0.001}. Tuning uses seed \setnum{0} of the grouped split, with a validation set of \SetValPct{} percent of the training conversations drawn by the same hash rule with its own seed. The seed of a cell, one of \SetSeeds{}, selects both the split and the model's random state. Table~\ref{tab:hyper} gives the setting chosen for each arm.
+
+\input{../tables/app_hyper.tex}
+
+\paragraph{Tuning each seed on its own training conversations.} Seeds \setnum{1} to \setnum{4} reuse the setting chosen on seed \setnum{0}, and about \RefTuneOverlapPct{} percent of its validation conversations lie in each of their test sets. To see whether this reuse reaches the verdicts, we tuned each of these seeds on its own training conversations by the same rule and refit every cell whose choice changed, \RefRetuneChanged{} of \RefRetuneCells{}. The same run refit BCCC and the original UNSW-NB15 in every seed with their categorical columns coded from training rows only. Table~\ref{tab:retune} sets the two grids side by side. No verdict of H2 or H4 changes, nor the direction of the Bot result of RQ3, so the paper reports the frozen grid. The settings of Table~\ref{tab:rev-robust} that retrain models, and the five-model grid of Section~\ref{sec:rq4}, reuse the seed \setnum{0} choice and were not retuned.
+
+\input{../tables/tab_retune.tex}
+
+\section{Per-class F1}\label{app:f1}
+
+Tables~\ref{tab:f1-cic} and \ref{tab:f1-unsw} give per-class F1 at both units on the common population, the setting of RQ4.
+
+\input{../tables/app_f1_cic.tex}
+\input{../tables/app_f1_unsw.tex}
+
+\section{Conversations whose vote differs from Eq.~\eqref{eq:convrecall}}\label{app:votes}
+
+The ``any'' rule of Section~\ref{sec:protocol} detects a conversation of class $k$ in the sense of Eq.~\eqref{eq:convrecall} when one of its records predicts $k$, but the multiclass score gives the conversation the attack class that most of its flagged records predict. Table~\ref{tab:votes} counts the attack conversations where the two differ: some record predicts the true class and the vote picks another. Over all classes they are \RefVoteUnswCicPct{} percent of the attack conversations in CIC-UNSW-NB15, \RefVoteBcccPct{} percent in BCCC and \RefVoteOrigPct{} percent in CIC original, and at most \RefVoteRestN{} conversations (\RefVoteRestPct{} percent) in any other release. Cutting a conversation into more records does not by itself lose votes, because a record predicted benign never enters the vote. A lost vote needs records of one conversation that look like different attacks.
+
+Web XSS is the case that matters. In BCCC the random forest and LightGBM lose the vote on \RefVoteXssBcccMin{} to \RefVoteXssBcccMax{} percent of the \RefVoteXssN{} Web XSS test conversations each (five seeds summed), and the multilayer perceptron on none; in CIC original the share is \RefVoteXssOrigMin{} to \RefVoteXssOrigMax{} percent, depending on the model. Web XSS is a small class eligible for H2, so its conversation-level F1 in these two releases depends on the vote rule. The conversation-level F1 values of the paper measure the rule as stated in Section~\ref{sec:protocol}.
+
+\input{../tables/tab_votes.tex}
+
+\section{Conversations at every gap}\label{app:tsweep}
+
+Table~\ref{tab:tsweep} gives the number of conversations per class at every value of $T$ in the sweep of Section~\ref{sec:key}.
+
+\input{../tables/app_tsweep.tex}
+
+\section{Records per conversation for every class}\label{app:fpc}
+
+Figs.~\ref{fig:fpc-cic} and \ref{fig:fpc-unsw} extend Fig.~\ref{fig:fpc} of the paper to every class of both benchmarks. They count the conversations present in every arm, all days pooled, so the bars of one class describe the same traffic. For \cicids{} the means at the bar ends are those of Table~\ref{tab:rq1-fpc}. For UNSW-NB15 each class is drawn twice, with the duplicate lines of the original kept, as released, and dropped. Only the original changes between the two panels of a class, and Generic changes most.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figA_flows_per_conversation_cic.pdf}
+\caption{Records per conversation for every \cicids{} class, on the conversations present in every arm, all days pooled. Each bar shows the share of conversations written as one, two, three, or four or more records; the number at the bar end is the mean and n the number of conversations. Fig.~\ref{fig:fpc} of the paper shows six of these classes}\label{fig:fpc-cic}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figA_flows_per_conversation_unsw.pdf}
+\caption{Records per conversation for every UNSW-NB15 class, on the conversations present in every arm, all days pooled, with the duplicate lines of UNSW-NB15 original kept (as released, left) and dropped (right). Bars and numbers as in Fig.~\ref{fig:fpc-cic}. Both panels of a class count the same conversations, so n is given once}\label{fig:fpc-unsw}
+\end{figure}
+
+\section{A worked release card for producers}\label{app:card}
+
+Items P1 to P3 of Table~\ref{tab:checklist} ask a producer of a flow release to report what a reader cannot recover from the records, and item E1 asks evaluators to split by conversation, which is easiest when the release already names its conversations. Table~\ref{tab:card} works these items out for one release of the kind studied here, NFS-2023-TE. We chose it because its authors published the code that made it, so every entry can be checked against that code; for each of the other releases at least one setting in Table~\ref{tab:settings} reads ``not stated''. The second column says where a user of NFS-2023-TE finds each entry today: in the released files (Files), outside the files in the notebooks and labeller the authors published at commit \docnum{473574a} (Code), or nowhere (Absent). The card is an example of the format, not a statement of what the release authors should have written.
+
+\begin{table}[t]
+\caption{A release card for NFS-2023-TE, one row per item a producer reports. Where: Files, in the released records; Code, not in the released files but in the authors' published notebooks and labeller; Absent, nowhere. The last column names the checklist item and the result of the paper that makes the row necessary.}\label{tab:card}
+\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{3.6cm}|L|}
+\hline
+Field & Where & Entry & Why it is needed \\
+\hline
+Exporter and version & Code & NFStream \docnum{6.5.4} & P1: the version fixes how expiry and flags are computed (Table~\ref{tab:settings}). \\
+\hline
+Timeouts & Code & Idle \docnum{60} s, active \docnum{120} s & P1: in our re-extraction of Wednesday a longer idle timeout leaves F1 almost unchanged, but DoS Hulk goes from \MsixHulkAzero{} records to \MsixHulkKtwo{} and \MsixKtwoEmpty{} conversations hold no record (Section~\ref{sec:rq3}). \\
+\hline
+Expiry on flags & Code & A FIN or RST ends a flow & P1: of the four settings we varied, the only one that moves F1; DoS GoldenEye flow F1 falls from \MsixGoldBase{} to \MsixGoldFin{}. Against NFS-2023-nTE, Bot flow F1 goes from \RQthreeFlowBotNte{} to \RQthreeFlowBotTe{} under schedule labels (Section~\ref{sec:rq3}). \\
+\hline
+Capture preparation & Code & Duplicates removed and packets reordered; IPv4 TCP and UDP only & P1: releases that read different packets of one capture are not exact replicas of one another (Section~\ref{sec:data}). \\
+\hline
+Filter after export & Code & Flows whose only packet is a lone FIN or RST are dropped & P1: the filter removes far more flows after the flag rule than without it, and which flows it removes changes with the capture preparation and the idle timeout (Section~\ref{sec:rq3}). \\
+\hline
+Extraction code & Code & The notebooks, labeller and filter at one commit & P1: with them our run A0 reproduces NFS-2023-nTE flow for flow and A1 gives the \MsixAoneFlows{} flows of NFS-2023-TE (Section~\ref{sec:rq3}); without them no row above could be checked. \\
+\hline
+Columns that identify a record & Files & Five-tuple, first and last seen time in milliseconds & P2: without them records cannot be grouped into conversations (Section~\ref{sec:key}). \\
+\hline
+Label rule & Code & Attack windows from the CIC schedule; a TCP record without forward payload is benign unless the window is PortScan's & P3: how records without attack payload are labelled decides, on \cicids{}, whether the Bot drop and the residual of RQ4 appear (Sections~\ref{sec:rq3} and \ref{sec:discussion}). \\
+\hline
+Time base of the windows & Code, implicit & Windows in the capture's local clock, shifted by five hours with the local time of the machine that runs the labeller; this gives UTC only on a machine at \docnum{UTC+2} & P3: the files carry no zone, and the labeller's only note on it is that the shift is ``because of different timezones''. Our run A0 gives the published records per label once the machine's zone is set to Central European summer time (Section~\ref{sec:rq3}). \\
+\hline
+Label flag & Absent & A column marking every record that the rule labels differently from the attack schedule, and the number of such records per class & P3: under payload-aware labels Bot flow F1 goes from \RevPayBotFlowNte{} to \RevPayBotFlowTe{}, so the drop disappears (Section~\ref{sec:rq3}). \\
+\hline
+Conversation column & Absent & A conversation identifier computed by the rule of Section~\ref{sec:key} with a gap of \SetT{} s & E1: a split by conversation needs the identifier (Section~\ref{sec:key}). \\
+\hline
+Records per conversation by class & Absent & The number of conversations and the mean records per conversation for every class, in the form of Table~\ref{tab:rq1-fpc} & E3: the count of independent test units per class is the number of conversations, not of records, and records per conversation is the quantity by which releases differ. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Read down the second column. The identifying columns are in the files, so a user can rebuild the conversations. Every setting that decides how records are cut is outside the files, the time base of the labels is nowhere written down, and the three rows that would let a user score per conversation directly are absent. A producer closes that gap with three additions to the release itself. The first is a settings file beside the records holding every P1 row and both label rows in plain words, so that nobody has to read notebooks to learn them, with the label windows written in UTC. The second is a conversation table: the conversation identifier of every record, and for every class the number of conversations and of records per conversation. It is computed from the released records alone. The third is the label flag. It needs the forward payload count, which the labeller reads and the release then drops, so it is easiest to write at extraction time.
+
+What the producer gains is a release that an evaluator can compare with another without reconstructing it. With the card an evaluator can split by conversation without rebuilding the conversations, state before any model is trained which classes a record-level score weights more than a conversation-level one, and tell whether a gap between two releases on a label-sensitive class comes from the label rule, by scoring once on the schedule and once on the flagged labels, as Section~\ref{sec:rq3} does. A comparison that cannot do these three has to treat the release as an unexplained factor.

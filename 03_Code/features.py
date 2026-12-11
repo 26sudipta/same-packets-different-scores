@@ -64,6 +64,10 @@ ADDR = {"cic_original": ("Source IP", "Destination IP"),
         "unsw_original": ("srcip", "dstip"), "nf_unsw_v3": ("IPV4_SRC_ADDR", "IPV4_DST_ADDR"),
         "cic_unsw": ("Src IP", "Dst IP")}
 
+# the M6 runs (releases.M6_RELEASES) have the NFS-2023 columns
+DROP = {**DROP, **{a: DROP["nfs2023_nte"] for a in R.M6_RELEASES}}
+ADDR = {**ADDR, **{a: ADDR["nfs2023_nte"] for a in R.M6_RELEASES}}
+
 
 def why_dropped(col):
     c = col.lower()
@@ -94,11 +98,32 @@ def read_features(arm, path, rows, src=None, dst=None):
     With src and dst (the instrument's record addresses for those rows) every
     row is checked against the file; a mismatch raises.
     """
-    df = read_full(arm, path)
     rows = np.asarray(rows, dtype=np.int64)
-    if len(rows) and rows.max() >= len(df):
-        raise ValueError(f"{arm} {path.name}: row {rows.max()} beyond {len(df)} rows")
-    sub = df.iloc[rows].reset_index(drop=True)
+    if arm in ("cic_original", "unsw_original"):    # row filters need the whole file
+        df = read_full(arm, path)
+        if len(rows) and rows.max() >= len(df):
+            raise ValueError(f"{arm} {path.name}: row {rows.max()} beyond {len(df)} rows")
+        sub = df.iloc[rows].reset_index(drop=True)
+        dropped = [c for c in df.columns if c in DROP[arm]]
+    else:   # no row filter: read in chunks and keep only the wanted rows (low memory)
+        # dropped string columns (flow IDs, timestamps, labels) go per chunk, since on the
+        # full-data build (every record) they held most of the memory; the address columns
+        # stay for the alignment check
+        parts, n, dropped = [], 0, None
+        for ch in pd.read_csv(path, encoding="latin-1", low_memory=False, chunksize=500_000):
+            ch.columns = [c.strip() for c in ch.columns]
+            if dropped is None:
+                dropped = [c for c in ch.columns if c in DROP[arm]]
+            ch = ch[[c for c in ch.columns if c not in dropped or c in ADDR[arm]]]
+            ch.index = np.arange(n, n + len(ch))
+            n += len(ch)
+            parts.append(ch[ch.index.isin(rows)])
+        df = pd.concat(parts)
+        del parts
+        if len(rows) and rows.max() >= n:
+            raise ValueError(f"{arm} {path.name}: row {rows.max()} beyond {n} rows")
+        sub = df.loc[rows].reset_index(drop=True)
+        del df
     if src is not None:
         a, b = ADDR[arm]
         ok = ((sub[a].astype(str).str.strip().to_numpy() == np.asarray(src, dtype=object)) &
@@ -113,7 +138,7 @@ def read_features(arm, path, rows, src=None, dst=None):
             out[c] = out[c].astype(str).str.strip()
         elif not pd.api.types.is_numeric_dtype(out[c]):
             out[c] = pd.to_numeric(out[c], errors="coerce")
-    return out, [c for c in df.columns if c in DROP[arm]]
+    return out, dropped
 
 
 def code_strings(df, arm):

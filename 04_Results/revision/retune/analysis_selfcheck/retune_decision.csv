@@ -1,0 +1,8 @@
+item,frozen,retuned,changed
+H2 CICIDS2017,holds (6 of 7),holds (6 of 7),False
+H2 UNSW-NB15,holds (6 of 6),holds (6 of 6),False
+"H2 UNSW-NB15, without CIC-UNSW-NB15",does not hold (2 of 6),does not hold (2 of 6),False
+H4 CICIDS2017,not supported (undecided) (-0.065),not supported (undecided) (-0.065),False
+H4 UNSW-NB15,not supported (undecided) (-0.044),not supported (undecided) (-0.044),False
+"Bot nTE minus TE, flow F1",+0.332,+0.332,False
+"Bot nTE minus TE, conversation F1 (not in the rule)",-0.001,-0.001,False

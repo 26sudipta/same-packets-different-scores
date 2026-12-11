@@ -205,11 +205,11 @@ def load_arm_day(arm, day, use_cache=True):
             for d in pd.unique(days):
                 q = _cache_path(arm, d)
                 q.parent.mkdir(parents=True, exist_ok=True)
-                out[days == d].reset_index(drop=True).to_parquet(q, index=False)
+                R.write_atomic(out[days == d].reset_index(drop=True).to_parquet, q, index=False)
         return out[days == day].reset_index(drop=True)
     if use_cache:
         p.parent.mkdir(parents=True, exist_ok=True)
-        out.to_parquet(p, index=False)
+        R.write_atomic(out.to_parquet, p, index=False)
     return out
 
 

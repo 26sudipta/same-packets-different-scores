@@ -143,9 +143,8 @@ def feats_r1(arm, day=None):
 
 
 def feats_r2(arm, day=None):
-    df = F8.read_arm(arm)
-    x, ok = F8.clean_numeric(df, F8.R2_DROP[arm])
-    return df.loc[ok, ["file", "row"]].reset_index(drop=True), x[ok]
+    meta, x, _, _ = F8.r2_data(arm)
+    return meta, x
 
 
 def feats_r3(arm, day=None):

@@ -7,11 +7,18 @@ authors:
     given-names: Sudipta
     affiliation: "International Islamic University Chittagong"
     email: sudiptadas26022003@gmail.com
+    orcid: "https://orcid.org/0009-0005-3153-3461"
   - family-names: Nath
     given-names: Nayan
     affiliation: "International Islamic University Chittagong"
+    orcid: "https://orcid.org/0009-0006-0585-2167"
+  - family-names: Biplob
+    given-names: "Md. Badiuzzaman"
+    affiliation: "International Islamic University Chittagong"
+    orcid: "https://orcid.org/0009-0007-2980-0393"
 repository-code: "https://github.com/26sudipta/same-packets-different-scores"
-doi: 10.5281/zenodo.23833798
+version: 1.2.0
+doi: 10.5281/zenodo.23833797
 license: MIT
 keywords:
   - intrusion detection
@@ -21,11 +28,16 @@ keywords:
   - UNSW-NB15
 preferred-citation:
   type: article
-  title: "Same packets, different scores: exporter invariance as a validity requirement for flow-based intrusion detection evaluation"
+  title: "Same traffic, different scores: how published flow releases change intrusion detection evaluation"
   authors:
     - family-names: Das
       given-names: Sudipta
+      orcid: "https://orcid.org/0009-0005-3153-3461"
     - family-names: Nath
       given-names: Nayan
+      orcid: "https://orcid.org/0009-0006-0585-2167"
+    - family-names: Biplob
+      given-names: "Md. Badiuzzaman"
+      orcid: "https://orcid.org/0009-0007-2980-0393"
   status: submitted
   year: 2026

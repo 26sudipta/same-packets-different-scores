@@ -1,0 +1,58 @@
+{
+  "name": "revision_w2_seedboot",
+  "created_utc": "2026-11-30T20:48:45+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/revision_w2.py",
+  "argv": [
+    "seedboot"
+  ],
+  "params": {
+    "margin": 0.01,
+    "retain": 0.5
+  },
+  "git": {
+    "commit": "00629d8e711cb0abea8cfacb65661f0d004a92d8",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/phase8/verdicts_sched.csv",
+      "bytes": 10614,
+      "sha256": "f443c8de9f03310a5fd86867c28a6e50724516d080392b29d0b93b879640e210"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/phase5/results.csv",
+      "bytes": 3075318,
+      "sha256": "01c2ebebb0c910a5e958c4120c2fd09f7da3e3674e2271b592888b45410255d1"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/seedboot_h2.csv",
+      "bytes": 6335,
+      "sha256": "934814064cda46e0556f6fbddccf47bb38389c0fe6e5645b5798012408fcf610"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/seedboot_h2_verdict.csv",
+      "bytes": 244,
+      "sha256": "119d3b0b9b88a5d2dc93467b9b9c1694bedc5625f5a89c96d3ee065db7def2f3"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/seedboot_equivalence.csv",
+      "bytes": 520536,
+      "sha256": "ee7822c84db619d034894edcc64f95b25f71e56a63578130274b5f442a119c98"
+    }
+  ]
+}

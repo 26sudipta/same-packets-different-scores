@@ -1,0 +1,13 @@
+benchmark,arm,records,meta_identical,n_features,features_as_frozen,cell,preds_identical
+CICIDS2017,bccc2017,481302.0,True,115.0,True,,
+CICIDS2017,cic_original,512335.0,True,78.0,True,,
+CICIDS2017,crisis2022_rpd,370671.0,True,80.0,True,,
+CICIDS2017,lycos,367819.0,True,76.0,True,,
+CICIDS2017,nfs2023_nte,376325.0,True,58.0,True,,
+CICIDS2017,nfs2023_te,567966.0,True,58.0,True,,
+CICIDS2017,wtmc2021,370056.0,True,77.0,True,,
+UNSW-NB15,cic_unsw,793938.0,True,77.0,True,,
+UNSW-NB15,nf_unsw_v3,536550.0,True,46.0,True,,
+UNSW-NB15,unsw_original,770335.0,True,39.0,True,,
+CICIDS2017,bccc2017,,,,,lgbm_grouped_s3,True
+UNSW-NB15,cic_unsw,,,,,rf_grouped_s1,True

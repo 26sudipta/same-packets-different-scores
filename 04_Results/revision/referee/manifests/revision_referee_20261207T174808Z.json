@@ -1,0 +1,52 @@
+{
+  "name": "revision_referee",
+  "created_utc": "2026-12-07T17:48:08+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/revision_referee.py",
+  "argv": [],
+  "params": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "models": [
+      "rf",
+      "lgbm",
+      "mlp"
+    ],
+    "population": "common",
+    "split": "grouped"
+  },
+  "git": {
+    "commit": "7b4150004c6845f8581304581f4894efc9ba4dee",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/referee/vote_disagreement.csv",
+      "bytes": 80387,
+      "sha256": "3623c008334e4a7ec098ed6d6a5f0ffa8f7470fd263b2d55f5e2ece2a6d0de28"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/referee/tuning_overlap.csv",
+      "bytes": 608,
+      "sha256": "5b66b9117bf05655554792251a74888bed8a9be89e341b526ed79704b69f7872"
+    }
+  ]
+}

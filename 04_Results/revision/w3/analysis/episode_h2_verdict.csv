@@ -1,0 +1,3 @@
+benchmark,setting,kind,eligible,exporter_above,model_above,h2
+UNSW-NB15,episode held out,raw,5,5,0,holds
+UNSW-NB15,grouped split,raw,6,6,0,holds

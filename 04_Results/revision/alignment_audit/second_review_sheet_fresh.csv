@@ -1,0 +1,21 @@
+case_id,bench,day,key_ok,span_ok,boundary_ok,label_ok,pairing_ok,direction_ok,overall,reviewer,notes
+CIC-Fri-c0313672,CICIDS2017,Friday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Fri-c0442099,CICIDS2017,Friday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Fri-c0317635,CICIDS2017,Friday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Thu-c0248141,CICIDS2017,Thursday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Wed-c0041928,CICIDS2017,Wednesday,yes,no,yes,yes,yes,yes,span error,"Sudipta Das, 2026-12-11",cic_original runs 85s past ce
+CIC-Mon-c0279271,CICIDS2017,Monday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0122-c0111267,UNSW-NB15,2015-01-22,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0122-c0116875,UNSW-NB15,2015-01-22,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0122-c0116561,UNSW-NB15,2015-01-22,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0122-c0317583,UNSW-NB15,2015-01-22,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0218-c0179342,UNSW-NB15,2015-02-18,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Fri-c0093033,CICIDS2017,Friday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0218-c0106446,UNSW-NB15,2015-02-18,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0218-c0162880,UNSW-NB15,2015-02-18,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Wed-c0183522,CICIDS2017,Wednesday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Wed-c0201460,CICIDS2017,Wednesday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0122-c0102668,UNSW-NB15,2015-01-22,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+CIC-Thu-c0009771,CICIDS2017,Thursday,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0122-c0108183,UNSW-NB15,2015-01-22,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good
+UNSW-0122-c0116766,UNSW-NB15,2015-01-22,yes,yes,yes,yes,yes,yes,correct,"Sudipta Das, 2026-12-11",good

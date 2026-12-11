@@ -1,0 +1,119 @@
+% Fig. 2 of the manuscript, "The instrument": the two inputs, the five parts, the frozen table and
+% the three analyses that read it. Standalone TikZ document, 17.4 cm wide (Springer full width).
+% Build:   .venv/bin/python 03_Code/fig_schematics.py   (writes 05_Paper/figures/fig_instrument.pdf
+%          and eps/fig_instrument.eps; passes the release counts \NCic and \NUnsw, read from the
+%          arm lists in 03_Code/fig_flows_per_conv.py, so no count is typed here)
+% Sources: the text of each box is the Method section of 05_Paper/springer/manuscript.tex
+%          (Sections 5.1 to 5.5); no other number appears.
+\documentclass[tikz,border=0.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}                       % sans serif lettering, as the Springer artwork rules ask
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{array}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc}
+\ifdefined\NCic\else\def\NCic{??}\fi     % compiled without the script: show the gap, not a guess
+\ifdefined\NUnsw\else\def\NUnsw{??}\fi
+
+% ---------- Geometry, cm ----------
+\def\FW{17.4}    % figure width
+\def\InW{4.4}    % input column width
+\def\BX{5.0}     % left edge of the instrument band
+\def\PX{5.2}     % left edge of the part boxes (band padding 0.2 on each side)
+\def\PW{12.0}    % part box width
+\def\PH{0.9}    % part box height
+\def\G{0.4}      % gap between the three analysis boxes
+\def\IS{0.13}    % inner sep
+\def\midW{6.6}     % middle analysis box, wide enough for its heading
+\pgfmathsetmacro\sideW{(\FW-\midW-2*\G)/2}
+
+\pgfmathsetmacro\inTW{\InW-2*\IS}
+\pgfmathsetmacro\fullTW{\FW-2*\IS}
+\pgfmathsetmacro\partTW{\PW-2*\IS}
+
+% ---------- Colours: the paper's reference palette (figstyle.py), one hue per stage ----------
+\definecolor{cIn}{HTML}{6B6B6B}    % inputs: grey
+\definecolor{cA}{HTML}{2A78D6}     % the instrument: blue
+\definecolor{cB}{HTML}{EB6834}     % the frozen table: orange
+\definecolor{cC}{HTML}{1BAF7A}     % the analyses: aqua
+
+\tikzset{
+  box/.style={draw=#1!80!black, fill=#1!12, line width=0.6pt, rounded corners=2pt,
+              align=flush left, inner sep=\IS cm, font=\footnotesize},
+  inbox/.style={draw=cIn, fill=white, line width=0.6pt, rounded corners=2pt,
+                align=flush left, inner sep=\IS cm, font=\footnotesize, text width=\inTW cm},
+  flow/.style={-{Stealth[length=2mm,width=1.6mm]}, line width=0.7pt, draw=black!65},
+  bus/.style={line width=0.7pt, draw=black!65},
+}
+\newcommand{\hd}[1]{{\small\bfseries #1}\\[1pt]}
+% analysis card: top aligned at one height, so the three headings line up
+\newcommand{\card}[2]{\parbox[t][1.78cm][t]{\linewidth}{\raggedright\hd{#1}#2}}
+% one part: number and name on the left, what it does on the right
+\newcommand{\partrow}[3]{%
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}@{\hspace{0.3cm}}%
+                     >{\raggedright\arraybackslash}p{8.2cm}@{}}
+    {\small\bfseries #1\enspace #2} & #3
+  \end{tabular}}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ===== The five parts, top to bottom; each placed from the bottom of the one above =====
+\def\VG{0.22}    % vertical gap between parts
+\foreach \k/\name/\body in {
+    1/One clock/{UTC for every release, with its offset\newline and clock resolution},
+    2/Conversation key/{endpoint pair and protocol; a silence longer than \textit{T}\newline
+       opens a new conversation; defined on the pooled records},
+    3/One ground truth/{one label per conversation;\newline every record inherits it},
+    4/N-way alignment/{records per conversation in each release;\newline pairing and
+       cardinality for every pair of releases},
+    5/Splits/{conversation grouped, the same in every release;\newline random flow split for
+       leakage}} {
+  \ifnum\k=1 \coordinate (top) at (\PX, 0);
+  \else \pgfmathtruncatemacro\prev{\k-1}\coordinate (top) at ($(p\prev.south west)+(0,-\VG)$);
+  \fi
+  \node[box=cA, anchor=north west, minimum width=\PW cm, minimum height=\PH cm,
+        text width=\partTW cm] (p\k) at (top) {\partrow{\k}{\name}{\body}};
+}
+\foreach \a/\b in {1/2, 2/3, 3/4, 4/5}
+  \draw[flow] ($(p\a.south west)+(0.45,0)$) -- ($(p\b.north west)+(0.45,0)$);
+
+% ===== Inputs, left of the part that reads them =====
+\node[inbox, anchor=north east] (rel) at (\InW, 0.45)
+  {\hd{Published releases}\NCic{} releases of CICIDS2017\\ and \NUnsw{} of UNSW-NB15, records\\ as distributed, each with its own\\ features and labels};
+\node[inbox, anchor=east] (gt) at (\InW, 0 |- p3.center)
+  {\hd{Ground truth sources}CICIDS2017 attack schedule\\ (LYCOS labelling script);\\ UNSW-NB15 ground truth file};
+\draw[flow] (rel.east |- p1.west) -- (p1.west);
+\draw[flow] (gt.east) -- (p3.west);
+
+% ===== Instrument band (drawn behind), then the frozen table it writes =====
+\begin{scope}[on background layer]
+  \node[fill=cA!5, draw=cA!45, line width=0.5pt, rounded corners=4pt, inner sep=0pt,
+        fit={(\BX, 0.45) (\FW, 0 |- p5.south)}, yshift=-0.08cm, minimum height=0pt] (band) {};
+\end{scope}
+\node[anchor=north west, font=\small\bfseries, text=cA!75!black, inner sep=0pt]
+  at (\PX, 0.36) {Instrument};
+
+\node[box=cB, anchor=north, text width=\fullTW cm, align=flush center] (ft)
+  at ($(\FW/2, 0 |- p5.south)+(0,-0.6)$)
+  {{\small\bfseries Frozen table per benchmark and day}, with a manifest of input hashes, settings
+   and code version};
+\draw[flow] (band.south -| ft.north) -- (ft.north);
+
+% ===== The three analyses that read only the frozen table =====
+\coordinate (bus) at ($(ft.south)+(0,-0.25)$);
+\coordinate (arow) at ($(bus)+(0,-0.28)$);
+\foreach \n/\x/\w/\t/\d in {
+    a1/0/\sideW/Agreement (RQ1)/{conversation and flow Jaccard,\\ records per conversation,\\
+       Krippendorff's alpha of the\\ releases' own labels},
+    a2/{\sideW+\G}/\midW/Detection experiment (RQ2 to RQ4)/{models trained per release;
+       scored per flow and per conversation on the same test conversations},
+    a3/{\sideW+\midW+2*\G}/\sideW/Published claims (RQ5)/{each claim rebuilt per flow, then\\
+       compared on shared conversations\\ with one ground truth}}
+  \node[box=cC, anchor=north west, text width={\w cm-2*\IS cm}] (\n)
+    at ({\x},0 |- arow) {\card{\t}{\d}};
+\draw[bus] (ft.south) -- (bus);
+\draw[bus] (bus -| a1.north) -- (bus -| a3.north);
+\foreach \n in {a1, a2, a3} \draw[flow] (bus -| \n.north) -- (\n.north);
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,13 @@
+cell,unit,population,classes,max_abs_diff
+cells/UNSW-NB15/nf_unsw_v3/rf_grouped_s1.csv,flow,own,10,0.0
+cells/UNSW-NB15/nf_unsw_v3/rf_grouped_s1.csv,conversation,own,10,0.0
+cells/UNSW-NB15/nf_unsw_v3/rf_grouped_s1.csv,flow,common,10,0.0
+cells/UNSW-NB15/nf_unsw_v3/rf_grouped_s1.csv,conversation,common,10,0.0
+cells/CICIDS2017/crisis2022_rpd/rf_random_s0.csv,flow,own,14,0.0
+cells/CICIDS2017/crisis2022_rpd/rf_random_s0.csv,conversation,own,14,0.0
+cells/CICIDS2017/crisis2022_rpd/rf_random_s0.csv,flow,common,14,0.0
+cells/CICIDS2017/crisis2022_rpd/rf_random_s0.csv,conversation,common,14,0.0
+cells/UNSW-NB15/unsw_released/mlp_grouped_s4.csv,flow,own,10,0.0
+cells/UNSW-NB15/unsw_released/mlp_grouped_s4.csv,conversation,own,10,0.0
+cells/UNSW-NB15/unsw_released/mlp_grouped_s4.csv,flow,common,10,0.0
+cells/UNSW-NB15/unsw_released/mlp_grouped_s4.csv,conversation,common,10,0.0

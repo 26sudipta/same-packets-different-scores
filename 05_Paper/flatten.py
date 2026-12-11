@@ -25,19 +25,30 @@ def inline(text, base):
     return re.sub(r"\\input\{([^}]+)\}", rep, text)
 
 
-def main():
-    OUT.mkdir(exist_ok=True)
-    t = inline((SRC / "manuscript.tex").read_text(), SRC)
+def place_figures(t):
+    """Drop the graphics path and copy every figure t includes next to the flattened file."""
     t = t.replace(r"\graphicspath{{../figures/}}", "")
     figs = re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", t)
     for f in figs:
         name = Path(f).name if Path(f).suffix else Path(f).name + ".pdf"
         shutil.copy2(ROOT / "figures" / name, OUT / name)
+    return t, figs
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    t, figs = place_figures(inline((SRC / "manuscript.tex").read_text(), SRC))
     for f in ("refs.bib", "sn-jnl.cls", "sn-mathphys-num.bst"):
         shutil.copy2(SRC / f, OUT / f)
     assert r"\input{" not in t
     (OUT / "manuscript.tex").write_text(t)
     print(f"wrote {OUT.relative_to(ROOT.parent)}/manuscript.tex with {len(figs)} figures")
+    # the supplement is flattened the same way and sits beside the manuscript: the two read each
+    # other's .aux through xr-hyper, so both files must be in the same folder
+    s, sfigs = place_figures(inline((SRC / "supplement.tex").read_text(), SRC))
+    assert r"\input{" not in s
+    (OUT / "supplement.tex").write_text(s)
+    print(f"wrote {OUT.relative_to(ROOT.parent)}/supplement.tex with {len(sfigs)} figures")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,85 @@
+benchmark,setting,unit,arm,model,macro_fixed
+CICIDS2017,all features,flow,cic_original,rf,0.9141925133692729
+CICIDS2017,all features,flow,cic_original,lgbm,0.9145833200766665
+CICIDS2017,all features,flow,cic_original,mlp,0.8865411302158832
+CICIDS2017,all features,flow,wtmc2021,rf,0.9247940736231388
+CICIDS2017,all features,flow,wtmc2021,lgbm,0.928375988484356
+CICIDS2017,all features,flow,wtmc2021,mlp,0.9017454964050646
+CICIDS2017,all features,flow,crisis2022_rpd,rf,0.923862834862742
+CICIDS2017,all features,flow,crisis2022_rpd,lgbm,0.9291610728387024
+CICIDS2017,all features,flow,crisis2022_rpd,mlp,0.9009500592338444
+CICIDS2017,all features,flow,lycos,rf,0.9240726403249094
+CICIDS2017,all features,flow,lycos,lgbm,0.9254294029490316
+CICIDS2017,all features,flow,lycos,mlp,0.8995010688465724
+CICIDS2017,all features,flow,nfs2023_nte,rf,0.9231937991150541
+CICIDS2017,all features,flow,nfs2023_nte,lgbm,0.9230212029160408
+CICIDS2017,all features,flow,nfs2023_nte,mlp,0.8975383799241244
+CICIDS2017,all features,flow,nfs2023_te,rf,0.8074832091194941
+CICIDS2017,all features,flow,nfs2023_te,lgbm,0.8091078951302514
+CICIDS2017,all features,flow,nfs2023_te,mlp,0.7954571277607295
+CICIDS2017,all features,flow,bccc2017,rf,0.9500453220720411
+CICIDS2017,all features,flow,bccc2017,lgbm,0.9508522727028038
+CICIDS2017,all features,flow,bccc2017,mlp,0.7624487712955225
+CICIDS2017,all features,conversation,cic_original,rf,0.9025353411082776
+CICIDS2017,all features,conversation,cic_original,lgbm,0.8982214066606606
+CICIDS2017,all features,conversation,cic_original,mlp,0.8806411891808525
+CICIDS2017,all features,conversation,wtmc2021,rf,0.9246264532104012
+CICIDS2017,all features,conversation,wtmc2021,lgbm,0.9281603999321499
+CICIDS2017,all features,conversation,wtmc2021,mlp,0.9015503013387903
+CICIDS2017,all features,conversation,crisis2022_rpd,rf,0.9236352208963257
+CICIDS2017,all features,conversation,crisis2022_rpd,lgbm,0.9288686475791784
+CICIDS2017,all features,conversation,crisis2022_rpd,mlp,0.9005920250149738
+CICIDS2017,all features,conversation,lycos,rf,0.9238063669890036
+CICIDS2017,all features,conversation,lycos,lgbm,0.9252141552455454
+CICIDS2017,all features,conversation,lycos,mlp,0.8996221336208984
+CICIDS2017,all features,conversation,nfs2023_nte,rf,0.923785413531764
+CICIDS2017,all features,conversation,nfs2023_nte,lgbm,0.9236561060656855
+CICIDS2017,all features,conversation,nfs2023_nte,mlp,0.899095807877261
+CICIDS2017,all features,conversation,nfs2023_te,rf,0.9065159706725531
+CICIDS2017,all features,conversation,nfs2023_te,lgbm,0.908607114681286
+CICIDS2017,all features,conversation,nfs2023_te,mlp,0.8867427937936572
+CICIDS2017,all features,conversation,bccc2017,rf,0.9294364241788055
+CICIDS2017,all features,conversation,bccc2017,lgbm,0.929472969785899
+CICIDS2017,all features,conversation,bccc2017,mlp,0.8234120438712881
+CICIDS2017,without shortcut fields,flow,cic_original,rf,0.8516333120420521
+CICIDS2017,without shortcut fields,flow,cic_original,lgbm,0.8471817232912698
+CICIDS2017,without shortcut fields,flow,cic_original,mlp,0.8309936546259485
+CICIDS2017,without shortcut fields,flow,wtmc2021,rf,0.9255974267110987
+CICIDS2017,without shortcut fields,flow,wtmc2021,lgbm,0.9269429637702831
+CICIDS2017,without shortcut fields,flow,wtmc2021,mlp,0.8993884408957052
+CICIDS2017,without shortcut fields,flow,crisis2022_rpd,rf,0.9248889034184536
+CICIDS2017,without shortcut fields,flow,crisis2022_rpd,lgbm,0.9276092174643066
+CICIDS2017,without shortcut fields,flow,crisis2022_rpd,mlp,0.8968199406007573
+CICIDS2017,without shortcut fields,flow,lycos,rf,0.9237411083727818
+CICIDS2017,without shortcut fields,flow,lycos,lgbm,0.9244575146194034
+CICIDS2017,without shortcut fields,flow,lycos,mlp,0.8987839442671919
+CICIDS2017,without shortcut fields,flow,nfs2023_nte,rf,0.9231937991150541
+CICIDS2017,without shortcut fields,flow,nfs2023_nte,lgbm,0.9230212029160408
+CICIDS2017,without shortcut fields,flow,nfs2023_nte,mlp,0.8975383799241244
+CICIDS2017,without shortcut fields,flow,nfs2023_te,rf,0.8074832091194941
+CICIDS2017,without shortcut fields,flow,nfs2023_te,lgbm,0.8091078951302514
+CICIDS2017,without shortcut fields,flow,nfs2023_te,mlp,0.7954571277607295
+CICIDS2017,without shortcut fields,flow,bccc2017,rf,0.9196156124700607
+CICIDS2017,without shortcut fields,flow,bccc2017,lgbm,0.9158159370339337
+CICIDS2017,without shortcut fields,flow,bccc2017,mlp,0.7349277216487877
+CICIDS2017,without shortcut fields,conversation,cic_original,rf,0.8941689371289808
+CICIDS2017,without shortcut fields,conversation,cic_original,lgbm,0.8919405157955401
+CICIDS2017,without shortcut fields,conversation,cic_original,mlp,0.8774540969121237
+CICIDS2017,without shortcut fields,conversation,wtmc2021,rf,0.9254406227790352
+CICIDS2017,without shortcut fields,conversation,wtmc2021,lgbm,0.9267119352226828
+CICIDS2017,without shortcut fields,conversation,wtmc2021,mlp,0.8992646380326875
+CICIDS2017,without shortcut fields,conversation,crisis2022_rpd,rf,0.924772330285608
+CICIDS2017,without shortcut fields,conversation,crisis2022_rpd,lgbm,0.9273329579065049
+CICIDS2017,without shortcut fields,conversation,crisis2022_rpd,mlp,0.8972354871806465
+CICIDS2017,without shortcut fields,conversation,lycos,rf,0.923498097311038
+CICIDS2017,without shortcut fields,conversation,lycos,lgbm,0.9242311500704137
+CICIDS2017,without shortcut fields,conversation,lycos,mlp,0.8991548232132004
+CICIDS2017,without shortcut fields,conversation,nfs2023_nte,rf,0.923785413531764
+CICIDS2017,without shortcut fields,conversation,nfs2023_nte,lgbm,0.9236561060656855
+CICIDS2017,without shortcut fields,conversation,nfs2023_nte,mlp,0.899095807877261
+CICIDS2017,without shortcut fields,conversation,nfs2023_te,rf,0.9065159706725531
+CICIDS2017,without shortcut fields,conversation,nfs2023_te,lgbm,0.908607114681286
+CICIDS2017,without shortcut fields,conversation,nfs2023_te,mlp,0.8867427937936572
+CICIDS2017,without shortcut fields,conversation,bccc2017,rf,0.9016881355085964
+CICIDS2017,without shortcut fields,conversation,bccc2017,lgbm,0.8965476849514203
+CICIDS2017,without shortcut fields,conversation,bccc2017,mlp,0.8284857684448657

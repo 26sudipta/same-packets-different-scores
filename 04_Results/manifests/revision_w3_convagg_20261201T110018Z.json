@@ -1,0 +1,46 @@
+{
+  "name": "revision_w3_convagg",
+  "created_utc": "2026-12-01T11:00:18+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/revision_w3_analysis.py",
+  "argv": [
+    "convagg"
+  ],
+  "params": {
+    "boot": 1000
+  },
+  "git": {
+    "commit": "00629d8e711cb0abea8cfacb65661f0d004a92d8",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/w3/analysis/convagg_h2.csv",
+      "bytes": 3542,
+      "sha256": "92e4d968d1a6e5d823cd482da66853ca70ef402d2af5b8cd9e03df37bcd66999"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/w3/analysis/convagg_h2_verdict.csv",
+      "bytes": 168,
+      "sha256": "e8ed50d140e84a594b3f09c3cf37a527409f51114676f5dba67fde876093cc4b"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/w3/analysis/convagg_macro.csv",
+      "bytes": 6395,
+      "sha256": "bee8c8a6fe089b29fd03f1249ffb1d1b043c732285134bfafdd67f6506a0fe36"
+    }
+  ]
+}

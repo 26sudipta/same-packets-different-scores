@@ -5,39 +5,65 @@ split, common population, mean over three models and five seeds. Classes with no
 any seed do not appear.}\label{tab:f1-cic}
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
-\toprule
+\begin{tabular}{|l|r|r|r|r|r|r|r|}
+\hline
 Class & \rotatebox{90}{CIC original} & \rotatebox{90}{WTMC-2021} & \rotatebox{90}{CRiSIS-2022} & \rotatebox{90}{LYCOS} & \rotatebox{90}{NFS-2023-nTE} & \rotatebox{90}{NFS-2023-TE} & \rotatebox{90}{BCCC} \\
-\midrule
-\multicolumn{8}{@{}l}{\emph{Flow unit}} \\
+\hline
+\multicolumn{8}{|l|}{\emph{Flow unit}} \\
+\hline
 Benign & 0.997 & 0.999 & 0.999 & 0.999 & 0.999 & 0.979 & 0.987 \\
+\hline
 Bot & 0.932 & 0.997 & 0.998 & 0.998 & 0.998 & 0.666 & 0.845 \\
+\hline
 DDoS & 0.999 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+\hline
 DoS GoldenEye & 0.988 & 0.987 & 0.987 & 0.986 & 0.983 & 0.772 & 0.986 \\
+\hline
 DoS Hulk & 0.994 & 0.999 & 0.999 & 1.000 & 1.000 & 0.934 & 0.938 \\
+\hline
 DoS Slowhttptest & 0.986 & 0.987 & 0.987 & 0.985 & 0.977 & 0.976 & 0.954 \\
+\hline
 DoS Slowloris & 0.994 & 0.997 & 0.997 & 0.995 & 0.992 & 0.990 & 0.970 \\
+\hline
 FTP-Patator & 0.961 & 1.000 & 1.000 & 1.000 & 1.000 & 0.999 & 0.915 \\
+\hline
 PortScan & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 0.999 & 0.998 \\
+\hline
 SSH-Patator & 0.993 & 0.997 & 0.997 & 0.997 & 0.996 & 0.667 & 0.959 \\
+\hline
 Web SQL injection & 0.351 & 0.483 & 0.441 & 0.413 & 0.424 & 0.271 & 0.466 \\
+\hline
 Web XSS & 0.251 & 0.294 & 0.287 & 0.276 & 0.275 & 0.134 & 0.479 \\
+\hline
 Web brute force & 0.769 & 0.766 & 0.771 & 0.764 & 0.759 & 0.539 & 0.626 \\
-\midrule
-\multicolumn{8}{@{}l}{\emph{Conversation unit (rule ``any'')}} \\
+\hline
+\multicolumn{8}{|l|}{\emph{Conversation unit (rule ``any'')}} \\
+\hline
 Benign & 0.997 & 0.999 & 0.999 & 0.999 & 0.999 & 0.988 & 0.991 \\
+\hline
 Bot & 0.944 & 0.997 & 0.998 & 0.998 & 0.998 & 0.999 & 0.929 \\
+\hline
 DDoS & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+\hline
 DoS GoldenEye & 0.985 & 0.987 & 0.986 & 0.986 & 0.985 & 0.982 & 0.986 \\
+\hline
 DoS Hulk & 0.995 & 1.000 & 1.000 & 1.000 & 1.000 & 0.872 & 0.945 \\
+\hline
 DoS Slowhttptest & 0.985 & 0.985 & 0.986 & 0.984 & 0.985 & 0.983 & 0.980 \\
+\hline
 DoS Slowloris & 0.995 & 0.996 & 0.996 & 0.995 & 0.995 & 0.994 & 0.991 \\
+\hline
 FTP-Patator & 0.915 & 1.000 & 1.000 & 1.000 & 1.000 & 0.999 & 0.972 \\
+\hline
 PortScan & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 0.999 \\
+\hline
 SSH-Patator & 0.994 & 0.997 & 0.997 & 0.997 & 0.997 & 0.995 & 0.933 \\
+\hline
 Web SQL injection & 0.513 & 0.483 & 0.441 & 0.413 & 0.424 & 0.460 & 0.503 \\
+\hline
 Web XSS & 0.120 & 0.294 & 0.287 & 0.276 & 0.275 & 0.228 & 0.358 \\
+\hline
 Web brute force & 0.798 & 0.766 & 0.771 & 0.764 & 0.759 & 0.777 & 0.648 \\
-\bottomrule
+\hline
 \end{tabular}
 \end{table}

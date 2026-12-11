@@ -5,39 +5,64 @@ capture days (five on CICIDS2017, two on UNSW-NB15). The primary analysis uses $
 rules are not counted.}\label{tab:tsweep}
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
-\toprule
- & \multicolumn{6}{c}{Gap $T$ (seconds)} \\
-\cmidrule(l){2-7}
+\centering
+\begin{tabular}{|l|r|r|r|r|r|r|}
+\hline
+ & \multicolumn{6}{c|}{Gap $T$ (seconds)} \\
+\cline{2-7}
 Class & 5 & 15 & 30 & 60 & 120 & 300 \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{CICIDS2017}} \\
+\hline
+\multicolumn{7}{|l|}{\emph{CICIDS2017}} \\
+\hline
 Benign & 1{,}283{,}325 & 1{,}282{,}873 & 1{,}282{,}777 & 1{,}282{,}768 & 1{,}282{,}675 & 1{,}280{,}604 \\
+\hline
 Bot & 736 & 736 & 736 & 736 & 736 & 736 \\
+\hline
 DDoS & 93{,}178 & 93{,}178 & 93{,}178 & 92{,}980 & 63{,}540 & 63{,}540 \\
+\hline
 DoS GoldenEye & 6{,}770 & 6{,}770 & 6{,}770 & 6{,}770 & 6{,}770 & 6{,}770 \\
+\hline
 DoS Hulk & 158{,}517 & 158{,}517 & 158{,}517 & 158{,}517 & 14{,}375 & 14{,}215 \\
+\hline
 DoS Slowhttptest & 4{,}369 & 4{,}369 & 4{,}369 & 4{,}369 & 4{,}369 & 4{,}219 \\
+\hline
 DoS Slowloris & 3{,}899 & 3{,}899 & 3{,}899 & 3{,}899 & 3{,}899 & 3{,}899 \\
+\hline
 FTP-Patator & 3{,}992 & 3{,}992 & 3{,}992 & 3{,}992 & 3{,}992 & 3{,}992 \\
+\hline
 Heartbleed & 1 & 1 & 1 & 1 & 1 & 1 \\
+\hline
 PortScan & 160{,}057 & 160{,}057 & 160{,}057 & 160{,}057 & 159{,}990 & 159{,}840 \\
+\hline
 SSH-Patator & 2{,}959 & 2{,}959 & 2{,}959 & 2{,}959 & 2{,}959 & 2{,}959 \\
+\hline
 Web SQL injection & 12 & 12 & 12 & 12 & 12 & 12 \\
+\hline
 Web XSS & 662 & 662 & 662 & 662 & 662 & 662 \\
+\hline
 Web brute force & 1{,}361 & 1{,}361 & 1{,}361 & 1{,}361 & 1{,}361 & 1{,}361 \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{UNSW-NB15}} \\
+\hline
+\multicolumn{7}{|l|}{\emph{UNSW-NB15}} \\
+\hline
 Benign & 1{,}960{,}429 & 1{,}959{,}319 & 1{,}958{,}314 & 1{,}954{,}710 & 1{,}954{,}507 & 1{,}953{,}646 \\
+\hline
 Analysis & 427 & 427 & 427 & 427 & 425 & 405 \\
+\hline
 Backdoor & 355 & 355 & 355 & 355 & 355 & 355 \\
+\hline
 DoS & 3{,}636 & 3{,}636 & 3{,}636 & 3{,}636 & 3{,}636 & 3{,}636 \\
+\hline
 Exploits & 25{,}565 & 25{,}562 & 25{,}541 & 25{,}541 & 25{,}538 & 25{,}528 \\
+\hline
 Fuzzers & 19{,}374 & 19{,}373 & 19{,}372 & 19{,}367 & 19{,}354 & 19{,}185 \\
+\hline
 Generic & 3{,}844 & 3{,}740 & 3{,}736 & 3{,}735 & 3{,}733 & 3{,}732 \\
+\hline
 Reconnaissance & 11{,}630 & 11{,}630 & 11{,}630 & 11{,}630 & 11{,}630 & 11{,}629 \\
+\hline
 Shellcode & 1{,}511 & 1{,}511 & 1{,}511 & 1{,}511 & 1{,}511 & 1{,}511 \\
+\hline
 Worms & 158 & 158 & 158 & 158 & 158 & 158 \\
-\bottomrule
-\end{tabular*}
+\hline
+\end{tabular}
 \end{table*}

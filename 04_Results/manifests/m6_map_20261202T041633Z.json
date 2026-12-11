@@ -1,0 +1,136 @@
+{
+  "name": "m6_map",
+  "created_utc": "2026-12-02T04:16:33+00:00",
+  "script": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/03_Code/m6_grid.py",
+  "argv": [
+    "map"
+  ],
+  "params": {
+    "T": 15,
+    "defining": [
+      "wtmc2021",
+      "crisis2022_rpd",
+      "lycos",
+      "nfs2023_nte",
+      "nfs2023_te",
+      "bccc2017"
+    ],
+    "seconds": 157
+  },
+  "git": {
+    "commit": "00629d8e711cb0abea8cfacb65661f0d004a92d8",
+    "dirty": true
+  },
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "pyarrow": "26.0.0",
+    "matplotlib": "3.11.2",
+    "krippendorff": "0.9.0"
+  },
+  "inputs": [
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/instrument/CICIDS2017/Wednesday/records.parquet",
+      "bytes": 128092492,
+      "sha256": "7ff0ba0d42aa2c5d9707cb56102dd45613ba825bfe828e613e9136771ca06916"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/instrument/CICIDS2017/Wednesday/conversations.parquet",
+      "bytes": 9923025,
+      "sha256": "00251a203743d9a831d3895b9574b683a73ac92360e88b2573abf871d5d4a230"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/M6_A0/Wednesday.csv",
+      "bytes": 229713808,
+      "sha256": "56e91293875302043ee367752daa06238859bed59cde62daad17bdfc95650692"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/M6_A1/Wednesday.csv",
+      "bytes": 347646328,
+      "sha256": "e044d09469eb8491cefa0aa17388ed3bf22a58c5f7d2f2f859a3d91636f48c6d"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/M6_K1/Wednesday.csv",
+      "bytes": 231973489,
+      "sha256": "c9c7ad1c4c6343199f390723b8aab749f281fc23441f2e96698552721263f085"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/M6_K2/Wednesday.csv",
+      "bytes": 191919412,
+      "sha256": "ccfd585efd08de22bc3077eae5ee9d0df0ceb79c398b4919c230a985ef05abfe"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/M6_K3/Wednesday.csv",
+      "bytes": 224209314,
+      "sha256": "ba37aa320279be5528210595a2216d40313e6187ef4d734c99ebf6ef124c0be8"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_a0.parquet",
+      "bytes": 13234854,
+      "sha256": "6871fce01d12fede7eb738e4fb2a04cfe5e050a5eece244934de660be90a4f62"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_a0_new.parquet",
+      "bytes": 10584,
+      "sha256": "83e9a4f555ae3130e8417cac19679742f33c3e1132ce2864cfb413b7cce36507"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_a1.parquet",
+      "bytes": 21404396,
+      "sha256": "e911f6fa8c2a8ca3a9325c482d06ea0d8ea100bb64f99ff5df9ed242515481b8"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_a1_new.parquet",
+      "bytes": 10584,
+      "sha256": "675a7c1a40ae51aa247a2ba2a7e8225466151cdc6e6c790b18a583f08d8f4a48"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k1.parquet",
+      "bytes": 13244532,
+      "sha256": "f50bad503939ec54cc865277181cb4d03f4ec388ae130969efa297e454aef180"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k1_new.parquet",
+      "bytes": 10584,
+      "sha256": "24aa7e2df4fb6f21b0573689da94d55f629cdf7602db8ea99f44e257aa5b710a"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k2.parquet",
+      "bytes": 11537837,
+      "sha256": "138e068faeee5299aec41cfc2629d196476381afc9f3fc5a1870859cbf5b4e1e"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k2_new.parquet",
+      "bytes": 10584,
+      "sha256": "bd19706ac1158707a1cf591916272c808d34729e2dc0c297e8083c7b2328c726"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k3.parquet",
+      "bytes": 13035238,
+      "sha256": "8e4266ec823fa96cce985f4ecd6addfc5093acfdff5dfa0b41400cf5b7856016"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/m6_k3_new.parquet",
+      "bytes": 10584,
+      "sha256": "47e86c0559ab91398b2bd76e7d397358229af2fc769dc04013fb740f7915f3b2"
+    },
+    {
+      "path": "/home/sudipta/Research/AI-Driven Cyber Threat Detection and Log Analysis/Datasets/_cache_m6/instrument/nte_wed.parquet",
+      "bytes": 13235187,
+      "sha256": "94d761e141f93618780bbfe4eb283850d104f6d09edf59d4d5e1581fd00ba03f"
+    },
+    {
+      "path": "/home/sudipta/Claude/Projects/AI-Driven Cyber Threat Detection and Log Analysis/Journal_Paper_2026/04_Results/revision/m6/map_stats.csv",
+      "bytes": 348,
+      "sha256": "eb93e2ae7f09824e929c0ed37179c938f7f2da41a428364778daab448e98c17c"
+    }
+  ]
+}

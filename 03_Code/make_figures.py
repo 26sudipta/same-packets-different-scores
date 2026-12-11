@@ -8,6 +8,7 @@ Writes to 05_Paper/figures/ (one point per figure, plan step 9.5), PDF and an EP
 in the style of figstyle.py (Springer artwork guidelines):
     fig1_flows_per_conversation.pdf  RQ1  how many records each release writes for one conversation
                                           (and the two supplementary versions; fig_flows_per_conv.py)
+    fig_agreement.pdf                RQ1  conversation and flow Jaccard for every pair of releases
     fig2_leakage.pdf                 RQ1  the leakage of the random flow split follows the records
                                           per conversation, as Eq. leak predicts
     fig3_exporter_vs_model.pdf       RQ2  exporter share minus model share per small class, at the
@@ -56,6 +57,77 @@ def style(ax, grid_axis="x"):
 
 def save(fig, name):
     return S.save(fig, FIG / name)
+
+
+# ---------------------------------------------------------------------------
+# RQ1: conversation and flow Jaccard index for every pair of releases
+
+def pair_matrix(m, arms, col):
+    """Symmetric matrix of col over the arm pairs of m (one row per unordered pair); diagonal NaN."""
+    k = {a: i for i, a in enumerate(arms)}
+    out = np.full((len(arms), len(arms)), np.nan)
+    for _, r in m.iterrows():
+        i, j = k[r["arm_a"]], k[r["arm_b"]]
+        assert np.isnan(out[i, j]), f"pair {r['arm_a']}, {r['arm_b']} appears twice"
+        out[i, j] = out[j, i] = r[col]
+    assert np.isnan(out).sum() == len(arms), "a pair of arms is missing"
+    return out
+
+
+def fig_agreement():
+    src = R / "phase4" / "agreement_matrix.csv"
+    m = pd.read_csv(src)
+    # the rows of Table rq1-agreement, "All scored": releases as published, scored days pooled
+    m = m[(m["variant"] == "all") & (m["day"] == "ALL") & (m["class"] == "ALL")]
+    lo, cmap = 0.4, plt.get_cmap("Blues")
+    norm = plt.Normalize(lo, 1.0)
+    benches = ((CIC, F1.CIC_ARMS, ""), (UNSW, F1.UNSW_ARMS, ", as released"))
+    # fixed geometry, inches: every cell is the same size in both panels, row labels in between
+    W, H, cell, top = WIDTH, 3.75, 0.37, 0.5
+    fig = plt.figure(figsize=(W, H))
+    x0 = (0.93, 4.78)
+    axes = [fig.add_axes((x / W, (H - top - cell * len(a)) / H, cell * len(a) / W, cell * len(a) / H))
+            for x, (_, a, _) in zip(x0, benches)]
+    for k, (ax, (b, arms, note)) in enumerate(zip(axes, benches)):
+        mb = m[m["benchmark"] == b]
+        conv, flow = pair_matrix(mb, arms, "conv_jaccard"), pair_matrix(mb, arms, "flow_jaccard")
+        upper = np.triu(np.ones_like(conv, dtype=bool), 1)
+        z = np.where(upper, conv, flow)  # one matrix: conversations above, flows below
+        assert np.nanmin(z) >= lo, "a Jaccard index falls below the colour scale"
+        im = ax.imshow(z, cmap=cmap, norm=norm)
+        for i in range(len(arms)):
+            for j in range(len(arms)):
+                if i == j:
+                    continue
+                v = z[i, j]
+                ax.text(j, i, f"{v:.3f}", ha="center", va="center", fontsize=S.SMALL,
+                        color="white" if norm(v) > 0.6 else INK)
+        ax.set_xticks(range(len(arms)))
+        ax.set_yticks(range(len(arms)))
+        names = [ARM_NAME[a] for a in arms]
+        ax.set_xticklabels(names, rotation=40, ha="right", rotation_mode="anchor", fontsize=S.SMALL)
+        ax.set_yticklabels(names, fontsize=S.SMALL)
+        ax.tick_params(length=0)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        # white cell borders, and the diagonal as a thin grey line between the two halves
+        ax.set_xticks(np.arange(len(arms) + 1) - 0.5, minor=True)
+        ax.set_yticks(np.arange(len(arms) + 1) - 0.5, minor=True)
+        ax.grid(which="minor", color="white", linewidth=1.2)
+        ax.tick_params(which="minor", length=0)
+        ax.plot([-0.5, len(arms) - 0.5], [-0.5, len(arms) - 0.5], color=MUTED, lw=0.6)
+        S.panel_label(ax, k, f"{b}{note}")
+    fig.text(0.5, 1 - 0.12 / H, "Above the diagonal: conversation Jaccard index.   "
+             "Below the diagonal: flow Jaccard index.", ha="center", va="top", fontsize=S.SIZE, color=INK)
+    # horizontal colour scale in the free space under panel (b)
+    bx = axes[1].get_position()
+    cax = fig.add_axes((bx.x0, (H - top - cell * len(F1.CIC_ARMS)) / H, bx.width, 0.1 / H))
+    cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[0.4, 0.6, 0.8, 1.0])
+    cb.ax.set_title("Jaccard index", fontsize=S.SMALL, color=INK, pad=3)
+    cb.ax.tick_params(labelsize=S.SMALL, width=0.6, color=MUTED)
+    cb.outline.set_linewidth(0.6)
+    cb.outline.set_edgecolor(MUTED)
+    return save(fig, "fig_agreement.pdf"), [src]
 
 
 # ---------------------------------------------------------------------------
@@ -131,8 +203,8 @@ def fig3():
         ax.set_ylim(-0.6, top + 0.5)
         ax.set_xlim(-1.05, 1.05)
         S.panel_label(ax, k, b, pad=12)
-        ax.set_xlabel("Exporter share minus model share")
-        ax.text(1.0, top + 0.1, "exporter leads", ha="right", va="bottom", fontsize=S.SMALL, color=MUTED)
+        ax.set_xlabel("Release share minus model share")
+        ax.text(1.0, top + 0.1, "release leads", ha="right", va="bottom", fontsize=S.SMALL, color=MUTED)
         ax.text(-1.0, top + 0.1, "model leads", ha="left", va="bottom", fontsize=S.SMALL, color=MUTED)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.0))
@@ -220,7 +292,8 @@ def contrast_label(r):
     if r["claim"] == "R2":
         return f"{CLAIM['R2']}, {CLASS_NAME.get(c, c.capitalize())} F1"
     if r["claim"] == "R3":
-        return f"{CLAIM['R3']}, {c}: {SHORT[r['b']]} vs {SHORT[r['a']]} recall"
+        nodiff = " (no difference)" if r["published_gap"] == 0 else ""
+        return f"{CLAIM['R3']}, {SHORT[r['b']]} vs {SHORT[r['a']]} recall{nodiff}"
     if r["claim"] == "R4":
         m = r["metric"]
         what = "binary F1" if m == "f1" else CLASS_NAME[m.split(":")[1]] + " recall"
@@ -255,7 +328,7 @@ def fig6():
     assert shown.between(x0, x1).all(), "a gap or interval end falls outside the fixed x range"
     ax.set_xlim(x0, x1)
     for yi, verdict in zip(y, v["verdict"]):
-        ax.text(1.01, yi, verdict.replace(" (zero by construction)", ", zero by construction"),
+        ax.text(1.01, yi, ("zero by construction" if "zero by construction" in verdict else verdict),
                 transform=ax.get_yaxis_transform(), va="center", ha="left", fontsize=S.SMALL, color=MUTED)
     for k in range(1, n):  # thin separators between claims
         if v.loc[k, "claim"] != v.loc[k - 1, "claim"]:
@@ -270,7 +343,7 @@ def main():
     FIG.mkdir(parents=True, exist_ok=True)
     F1.main()  # Figure 1 and its two supplementary versions (writes its own manifest)
     outs, ins = fig_schematics.main(), []
-    for f in (fig2, fig3, fig4, fig5, fig6):
+    for f in (fig_agreement, fig2, fig3, fig4, fig5, fig6):
         path, src = f()
         print("wrote", path)
         outs.append(path)

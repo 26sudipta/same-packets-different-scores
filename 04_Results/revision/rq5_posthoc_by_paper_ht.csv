@@ -1,0 +1,7 @@
+claim,survives,survives below half,equivalent to zero,reverses,contradicted,not estimable,not supported (zero by construction),comparisons,rows_as_published
+R1,1,0,2,0,0,0,0,3,3
+R2,0,2,0,1,0,3,0,6,6
+R3,0,0,1,0,0,0,1,2,3
+R4,1,0,1,1,0,0,0,3,3
+R5,8,0,1,0,1,0,0,10,11
+all,10,2,5,2,1,3,1,24,26

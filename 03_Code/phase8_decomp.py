@@ -336,13 +336,23 @@ def decompose(CA, CB, classes, labels, name, shared):
 
 # ---------------------------------------------------------------------------
 
-def run(claim, stage="flow", variant="sched", level="flow"):
+def ht_weights(claim):
+    """Inverse subsample fraction per schedule class (the RQ2 full-data prevalence weights,
+    phase11_analysis.ht_weights) of the benchmark of the claim."""
+    sc = pd.read_csv(P.ROOT / "04_Results" / "phase5" / "subsample_counts.csv")
+    sc = sc[sc["benchmark"] == ("UNSW-NB15" if claim == "R4" else "CICIDS2017")]
+    return dict(zip(sc["sched"], sc["conversations"] / sc["kept"]))
+
+
+def run(claim, stage="flow", variant="sched", level="flow", ht=False):
     """stage "flow": 8.2 and 8.3 on the per-flow rebuilds. stage "conv": 8.4 cells of
-    phase8_conv.py, scored per record (level "flow") or per conversation ("conv")."""
+    phase8_conv.py, scored per record (level "flow") or per conversation ("conv").
+    ht (stage conv only): every conversation weighted by the inverse of its class's
+    subsample fraction, so the test set has full-data prevalence; files get "_ht"."""
     if stage == "flow":
         contrasts, tag = CLAIMS[claim](), claim
     else:
-        contrasts, tag = conv_contrasts(claim), f"{claim}_conv_{variant}_{level}"
+        contrasts, tag = conv_contrasts(claim), f"{claim}_conv_{variant}_{level}" + ("_ht" if ht else "")
     zero = [ct for ct in contrasts if ct.get("zero")]
     contrasts = [ct for ct in contrasts if not ct.get("zero")]
 
@@ -366,6 +376,13 @@ def run(claim, stage="flow", variant="sched", level="flow"):
     if not cells:
         raise SystemExit(f"{tag}: no predictions yet")
     units.freeze()
+    hw = np.ones(len(units.index), dtype=np.float32)
+    if ht:
+        w = ht_weights(claim)
+        miss = sorted(set(units.stratum) - set(w))
+        if miss:
+            raise KeyError(f"{claim}: no subsample weight for strata {miss}")
+        hw = np.array([w[s_] for s_ in units.stratum], dtype=np.float32)
     log(f"{claim}: {len(cells)} cells, {len(units.index):,} bootstrap units")
     for key, c in cells.items():
         if c["attempted"]:
@@ -417,6 +434,7 @@ def run(claim, stage="flow", variant="sched", level="flow"):
                            units.weights(rng, b - 1)])
         else:
             W = units.weights(rng, b)
+        W = W * hw[None, :]
         WT = np.ascontiguousarray(W.T)
         for i, pl in enumerate(plans):
             K, L = len(pl["classes"]), len(pl["labels"])
@@ -566,10 +584,11 @@ if __name__ == "__main__":
     ap.add_argument("claims", nargs="+", choices=list(CLAIMS))
     ap.add_argument("--stage", choices=["flow", "conv"], default="flow")
     ap.add_argument("--variant", choices=["sched", "fold"], default="sched")
+    ap.add_argument("--ht", action="store_true", help="full-data prevalence weights (conv stage)")
     a = ap.parse_args()
     for c in a.claims:
         if a.stage == "flow":
             run(c)
         else:   # both units from the same generator seed: the replicates are paired
             for level in ("flow", "conv"):
-                run(c, "conv", a.variant, level)
+                run(c, "conv", a.variant, level, a.ht)

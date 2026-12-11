@@ -12,6 +12,7 @@ and the prose cannot disagree.
     numbers.tex           \\newcommand macros for every number the prose quotes, one per
                           line, each with the CSV it comes from in a comment
     tab_arms.tex          the ten arms (Table 2)
+    tab_settings.tex      what each release bundles besides its exporter (Table 3)
     rq1_agreement.tex     conversations agree, flows do not
     rq1_fpc_class.tex     flows per conversation by class and arm
     rq1_alpha.tex         Krippendorff's alpha on the arms' own labels
@@ -31,6 +32,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from table_grid import grid
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "04_Results"
@@ -90,7 +93,7 @@ def rng(lo, hi):
 def write(name, body, src):
     TAB.mkdir(parents=True, exist_ok=True)
     p = TAB / name
-    p.write_text(HEADER.format(src=src) + body, encoding="utf-8")
+    p.write_text(HEADER.format(src=src) + grid(body), encoding="utf-8")
     return p
 
 
@@ -187,6 +190,7 @@ Arm & Exporter & Records & Longest record & Clock \\
 \end{table*}
 """)
     out = [write("tab_arms.tex", body, "04_Results/release_inventory.csv, phase4/arm_durations.csv")]
+    out.append(release_settings(short))
     # clocks (step 2.11 and Phase 3)
     rc = pd.read_csv(RES / "release_clock.csv")
     b = rc[rc["release"] == "bccc2017"].set_index("window")["first_utc"]
@@ -202,6 +206,98 @@ Arm & Exporter & Records & Longest record & Clock \\
     x = pd.read_csv(P3 / "unsw_trunc_window.csv")["share_outside_truncated_window"]
     M("NunswTruncOutside", rng(pct(x.min()), pct(x.max())), "phase3/unsw_trunc_window.csv")
     return out
+
+
+# What each arm bundles besides its exporter (supervisor feedback M1, 30 November 2026).
+# These are documented facts, not results; each comes from the source named beside it, read on
+# 30 November 2026. "Not stated" means the documentation we read does not say.
+#   cic_original  Engelen et al. 2021 III-A (120 s timeout, flow ends at the first FIN, RST
+#                 ignored, labels by addresses and window); Rosay et al. 2021 (version not
+#                 identifiable)
+#   wtmc2021      Engelen et al. 2021 III-A, IV-A (timeout unchanged, appendices and RST fixed,
+#                 payload filter marks attempted attacks)
+#   active        CICFlowMeter FlowGenerator.java ends a flow when a packet arrives more than 120 s
+#                 after the flow's first packet; no idle timeout. Same rule in ahlashkari/CICFlowMeter
+#                 from the first public commit eaa853d (Feb 2018) to 98a5eba, and in
+#                 GintsEngelen/CICFlowMeter at 4dd5319 (read 1 Dec 2026)
+#   crisis2022    Lanvin et al. 2023 sections 3.2 to 3.4 (reordercap, duplicates measured, port
+#                 scan labelled); our arm is Exp_RPD; extra columns (RST flags, Total TCP Flow
+#                 Time) read from the files
+#   lycos         Rosay et al. 2021 section 4 (120 s timeout, TCP ends at FIN or RST, IPv4 only)
+#   nfs2023       Pekar and Jozsa 2024 sections 5.1, 5.2 and the generator notebooks at commit
+#                 473574a (02_Literature/Reading_Notes.md, step 1.1)
+#   bccc2017      github.com/ahlashkari/NTLFlowLyzer README (FIN or RST ends a TCP flow); the
+#                 settings used for the release are not stated
+#   unsw_original research.unsw.edu.au/projects/unsw-nb15-dataset (Argus, Bro-IDS, own features)
+#   nf_unsw_v3    Luay et al. 2025 section 4.2 (nprobe -V 9, labels by five-tuple and timestamp)
+#   cic_unsw      unb.ca/cic/datasets/cic-unsw-nb15.html (five-tuple match, undecided flows dropped)
+NS = "Not stated"
+SETTINGS = {
+    "cic_original": ("CICFlowMeter, exact version unknown", "Active 120 s; first FIN ends a flow; RST ignored",
+                     "Published", NS, "Addresses and time window"),
+    "wtmc2021": ("CICFlowMeter, patched by Engelen et al.", "Active 120 s; appendix and RST fixes",
+                 "Published", NS, "Addresses and window; attacks without payload marked attempted"),
+    "crisis2022_rpd": ("CICFlowMeter, patched; adds RST flag and TCP time fields",
+                       NS + " (longest record 120 s)", "Reordered, duplicates kept", NS,
+                       "Addresses and window; Thursday port scan added"),
+    "lycos": ("LycoSTand", "120 s; FIN or RST ends a TCP flow", "Published; IPv4 only", NS,
+              "Authors' schedule script, run by us"),
+    "nfs2023_nte": ("NFStream 6.5.4", "Idle 60 s, active 120 s; no flag expiry",
+                    "Deduplicated, reordered; IPv4 TCP and UDP", "Flows of a lone FIN or RST dropped",
+                    "Attack profiles; TCP without forward payload benign, PortScan excepted"),
+    "nfs2023_te": ("NFStream 6.5.4", "Idle 60 s, active 120 s; FIN or RST ends a flow",
+                   "Deduplicated, reordered; IPv4 TCP and UDP", "Flows of a lone FIN or RST dropped",
+                   "Attack profiles; TCP without forward payload benign, PortScan excepted"),
+    "bccc2017": ("NTLFlowLyzer, version " + NS.lower(), NS + "; the tool ends a TCP flow on FIN or RST",
+                 NS, NS, "One file per class; rule not read"),
+    "unsw_original": ("Argus, Bro-IDS and own features; versions " + NS.lower(), NS, "Published", NS,
+                      "Ground truth table"),
+    "nf_unsw_v3": ("nProbe, NetFlow v9; version " + NS.lower(),
+                   "At most two minutes per record (tool default)", "Published", NS,
+                   "Five-tuple and time match to the ground truth"),
+    "cic_unsw": ("CICFlowMeter, version " + NS.lower(), NS + " (longest record 120 s)", "Published",
+                 "Flows with an undecidable label dropped",
+                 "Five-tuple match to the ground truth; time breaks ties"),
+}
+
+
+def release_settings(short):
+    ft = pd.read_csv(P5 / "feature_table.csv").set_index("arm")
+    for bench, arms, tag in ((CIC, CIC_ARMS, "Cic"), (UNSW, UNSW_ARMS, "Unsw")):
+        rec = ft.loc[arms, "records"]
+        for which, a in (("Min", rec.idxmin()), ("Max", rec.idxmax())):
+            M(f"NgridRec{which}{tag}", n(rec[a]), f"phase5/feature_table.csv records, {a}")
+            M(f"NgridRec{which}{tag}Arm", ARM_NAME[a], f"phase5/feature_table.csv records, {a}")
+        f = ft.loc[arms, "n_features"]
+        M(f"NfeatMin{tag}", str(int(f.min())), "phase5/feature_table.csv n_features")
+        M(f"NfeatMax{tag}", str(int(f.max())), "phase5/feature_table.csv n_features")
+    lines = []
+    for bench, arms in ((CIC, CIC_ARMS), (UNSW, UNSW_ARMS)):
+        lines.append(r"\midrule")
+        lines.append(r"\multicolumn{8}{@{}l}{" + (r"\cicids{}" if bench == CIC else bench) + r"} \\")
+        for a in arms:
+            cells = [short[a], *SETTINGS[a], str(int(ft.loc[a, "n_features"])), n(ft.loc[a, "records"])]
+            lines.append(" & ".join(cells) + r" \\")
+    body = (r"""\begin{sidewaystable}
+\caption{What each release bundles besides its exporter, as stated by its authors, their code or
+the tool's documentation (``Not stated'': the sources we read do not say). Expiry: timeouts and
+flag rules. Capture: the packets the exporter read (Published: the capture as distributed, no
+preparation stated). After export: records removed. Own labels: the release's rule, used only for
+agreement and sensitivity runs. Features: model features without identifiers
+(Section~\ref{sec:protocol}). Grid records: records of the subsample's conversations, the same
+conversations in every arm.}\label{tab:settings}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}LLLLLrr@{}}
+\toprule
+Arm & Tool and version & Expiry & Capture & After export & Own labels & Features & Grid records \\
+""" + "\n".join(lines) + r"""
+\bottomrule
+\end{tabularx}
+\end{sidewaystable}
+""")
+    return write("tab_settings.tex", body, "the sources named in make_numbers.SETTINGS, "
+                 "04_Results/phase5/feature_table.csv")
 
 
 # ---------------------------------------------------------------------------
@@ -243,10 +339,14 @@ def settings_section():
     assert len(boots) == 1, boots
     M("SetBoot", n(boots.pop()), "boot in the latest phase4_agreement, phase5_analysis and phase7_rq4 manifests")
     fx = ROOT / "03_Code" / "tests" / "fixtures"
-    per = [len(pd.read_csv(f)) for f in sorted(fx.glob("handcheck_*_cases.csv"))]
+    files = sorted(fx.glob("handcheck_*_cases.csv"))
+    per = [len(pd.read_csv(f)) for f in files]
     assert len(set(per)) == 1
     M("NhandCases", str(sum(per)), "tests/fixtures/handcheck_*_cases.csv rows")
-    M("NhandPerBench", str(per[0]), "tests/fixtures/handcheck_*_cases.csv rows per benchmark")
+    # one fixture file per capture day (referee item 4: 20 per day, not per benchmark)
+    M("NhandPerDay", str(per[0]), "tests/fixtures/handcheck_*_cases.csv rows per file, one file per day")
+    M("NhandCicDays", word(sum(CIC in f.name for f in files)), "tests/fixtures, CICIDS2017 days")
+    M("NhandUnswDays", word(sum(UNSW in f.name for f in files)), "tests/fixtures, UNSW-NB15 days")
     dur = pd.read_csv(P4 / "arm_durations.csv").groupby("arm")["max"].max()
     to = [dur[a] for a in CIC_ARMS if a != "bccc2017"]
     assert all(119 < x <= 120.5 for x in to), to
@@ -398,7 +498,7 @@ has. The macro mean is the unweighted mean over attack classes, the average a ma
 inherits; the last row leaves out Heartbleed, a single conversation, as the macro-F1 of the
 detection experiment does (Section~\ref{sec:protocol}).}\label{tab:rq1-fpc}
 \small
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{lr""" + "r" * len(CIC_ARMS) + r"""}
 \toprule
 Class & Conv. & """ + heads + r""" \\
@@ -413,6 +513,7 @@ Class & Conv. & """ + heads + r""" \\
 def rq1_alpha(a):
     aa = a[(a["day"] == "ALL") & (a["question"] == "labels") & (a["class"] == "ALL")
            & (a["population"] == "present_in_2plus")]
+    g = pd.read_csv(RES / "revision" / "ac1.csv").set_index(["benchmark", "variant", "label_variant"])
     lines = []
     for bench, var in (("CICIDS2017", "all"), ("UNSW-NB15", "all"), ("UNSW-NB15", "unsw_dups_dropped")):
         for lv, lab in (("multiclass", "Class"), ("binary", "Attack or benign"),
@@ -424,18 +525,22 @@ def rq1_alpha(a):
                  ("UNSW-NB15", "unsw_dups_dropped"): r"\begin{tabular}[t]{@{}l@{}}UNSW-NB15,\\duplicates dropped\end{tabular}"}[(bench, var)]
             lines.append(" & ".join([b if lv == "multiclass" else "", lab, n(r["units"]),
                                      f3(r["observed_agreement"]), f3(r["alpha"]),
-                                     f"{f3(r['alpha_lo'])} to {f3(r['alpha_hi'])}"]) + r" \\")
+                                     f"[{f3(r['alpha_lo'])}, {f3(r['alpha_hi'])}]",
+                                     f3(g.loc[(bench, var, lv), "ac1"]),
+                                     f"[{f3(g.loc[(bench, var, lv), 'ac1_lo'])}, {f3(g.loc[(bench, var, lv), 'ac1_hi'])}]"]) + r" \\")
     return (r"""\begin{table}[t]
-\caption{Agreement of the arms' own labels, Krippendorff's alpha (nominal). Unit: a conversation
+\caption{Agreement of the arms' own labels, Krippendorff's alpha (nominal) and Gwet's AC1, which
+depends less on the share of benign conversations. Unit: a conversation
 present in at least two arms, all days pooled, excluded conversations left out. Raters: the arms,
 each giving the conversation the label of its records (an attack class if any record carries one,
 the most frequent such class). Interval: 95 percent, 1,000 bootstrap resamples of
-conversations.}\label{tab:rq1-alpha}
-\small
+conversations. The arms are not independent raters (WTMC-2021 corrects CIC original, and the two
+NFS-2023 releases share a pipeline), so these figures describe agreement, not reliability.}\label{tab:rq1-alpha}
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrrr}
+\begin{tabular}{@{}llrrrlrl@{}}
 \toprule
-Benchmark & Labels & Units & Obs. & $\alpha$ & 95\% interval \\
+Benchmark & Labels & Units & Obs. & $\alpha$ & Interval & AC1 & Interval \\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule
@@ -453,6 +558,13 @@ def rq1_macros(m, f, a):
     M("RQoneConvJaccardMax", f3(cic["conv_jaccard"].max()), src)
     M("RQoneFlowJaccardMin", f3(cic["flow_jaccard"].min()), src)
     M("RQoneFlowJaccardMax", f3(cic["flow_jaccard"].max()), src)
+    # Fig. agreement: the four releases that write one record per conversation for most classes
+    # agree on flows too; every pair with one of the other three lies below them
+    four = {"wtmc2021", "crisis2022_rpd", "lycos", "nfs2023_nte"}
+    inside = cic["arm_a"].isin(four) & cic["arm_b"].isin(four)
+    assert inside.sum() == 6 and cic.loc[inside, "flow_jaccard"].min() > cic.loc[~inside, "flow_jaccard"].max()
+    M("RQoneFlowJaccardFourMin", f3(cic.loc[inside, "flow_jaccard"].min()), src)
+    M("RQoneFlowJaccardOtherMax", f3(cic.loc[~inside, "flow_jaccard"].max()), src)
     own = f[(f["variant"] == "all") & (f["day"] == "ALL") & (f["population"] == "own")
             & (f["benchmark"] == CIC) & (f["class"] == "ALL")].set_index("arm")
     fl, cv = own.loc[CIC_ARMS, "flows"], own.loc[CIC_ARMS, "conversations"]
@@ -686,15 +798,17 @@ def rq2():
                & (sc["unit"] == unit) & (sc["population"] == pop) & (sc["contrast"] == contrast)]
         return c.set_index("cls")
 
+    rgs = pd.read_csv(RES / "revision" / "f1_ranges.csv")
+    rgs = rgs[rgs["unit"] == "flow"].set_index(["benchmark", "cls"])
     prim = h2[h2["primary_setting"]]
-    verdict = {"exporter above model": "Exporter", "model above exporter": "Model", "undecided": "Undecided"}
+    verdict = {"exporter above model": "Release", "model above exporter": "Model", "undecided": "Undecided"}
     lines = []
     for bench, lab in ((CIC, r"\cicids, seven arms"), (UNSW, "UNSW-NB15, three arms")):
         s = shares(bench)
         c = contr(bench, "arm_minus_model")
         hb = prim[(prim["benchmark"] == bench) & prim["eligible"]].sort_values(
             "min_test_conversations", ascending=False)
-        lines.append((r"\midrule" + "\n" if lines else "") + r"\multicolumn{7}{@{}l}{\emph{" + lab + r"}} \\")
+        lines.append((r"\midrule" + "\n" if lines else "") + r"\multicolumn{9}{@{}l}{\emph{" + lab + r"}} \\")
         for _, r in hb.iterrows():
             k = r["cls"]
 
@@ -702,8 +816,10 @@ def rq2():
                 x = s.loc[(k, fac)]
                 return f"{f3(x['share'])} [{f3(x['lo'])}, {f3(x['hi'])}]"
             d = c.loc[k]
+            g = rgs.loc[(bench, k)]
             lines.append(" & ".join([CLASS_NAME[k], n(r["min_test_conversations"]), ci("arm"), ci("model"),
                                      f3(s.loc[(k, "arm:model"), "share"]),
+                                     f"{f3(g['arm_min'])} to {f3(g['arm_max'])}", f3(g["model_range"]),
                                      f"{s3(d['value'])} [{s3(d['lo'])}, {s3(d['hi'])}]",
                                      verdict[r["verdict"]]]) + r" \\")
         el = hb
@@ -715,17 +831,21 @@ def rq2():
           "phase5/h2_judgement.csv primary")
         M(f"RQtwoHtwo{tag}", "holds" if k_exp > len(el) / 2 else "does not hold", "phase5/h2_judgement.csv")
     body = (r"""\begin{sidewaystable}
-\caption{Share of the variance in per-class F1 explained by the exporter (arm), the model and their
+\caption{Share of the variance in per-class F1 explained by the release (arm), the model and their
 interaction, for the small classes of the H2 test. Grouped split, flow unit, own population;
 balanced analysis of variance over arm, model, arm by model and seed. Brackets are 95 percent
 cluster bootstrap intervals over test conversations (1,000 resamples). Inter.: the arm by model
 interaction. Test conv.: the smallest number of test conversations over the five grouped seeds.
 The verdict uses the interval of the difference; \cicids{} has seven arms and UNSW-NB15 three (the
-deduplicated original, NF-UNSW-NB15-v3 and CIC-UNSW-NB15).}\label{tab:rq2-shares}
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlllll@{}}
+deduplicated original, NF-UNSW-NB15-v3 and CIC-UNSW-NB15). Absolute size: F1 by release, the
+lowest and highest release mean of F1 (each mean over three models and five seeds); model range,
+the highest minus the lowest model mean (each over the arms and seeds). A large share can rest on a
+small absolute spread.}\label{tab:rq2-shares}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlllllll@{}}
 \toprule
-Class & Test conv. & Exporter & Model & Inter. & Exporter minus model & Verdict \\
+Class & Test conv. & Release & Model & Inter. & F1 by release & Model range & Release minus model & Verdict \\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule
@@ -805,6 +925,13 @@ Class & Test conv. & Exporter & Model & Inter. & Exporter minus model & Verdict 
         M(f"RQtwoUnsw{k}LeadN", word(len(lead)), f"phase5/share_contrasts.csv {aset}")
         M(f"RQtwoUnsw{k}Model", names(mod) if mod else "none", f"phase5/share_contrasts.csv {aset}, interval below zero")
         M(f"RQtwoUnsw{k}Undecided", names(und) if und else "none", f"phase5/share_contrasts.csv {aset}")
+    # overall H2 by the protocol's rule: with every release, and with the releases the protocol named
+    # (CIC-UNSW-NB15 was added later; referee item 5)
+    v = {r["macro"]: r["value"] for r in M.rows}
+    for key, unsw in (("All", "RQtwoHtwoUnsw"), ("Protocol", "RQtwoUnswWithoutCicHtwo")):
+        k_hold = [v["RQtwoHtwoCic"], v[unsw]].count("holds")
+        M(f"RQtwoOverall{key}", {2: "supported", 0: "not supported"}.get(k_hold, "mixed"),
+          f"RQtwoHtwoCic and {unsw}: supported when H2 holds in both benchmarks, mixed in one")
     # Kendall's W
     kw = pd.read_csv(P5 / "kendall_w.csv")
     kw = kw[(kw["arm_set"] == "primary") & (kw["split"] == "grouped") & (kw["population"] == "own")].set_index(["benchmark", "unit"])
@@ -955,7 +1082,7 @@ def rq4():
 \caption{H4: Kendall's $W$ of the model ranking across arms at the flow and the conversation unit,
 grouped split, common population, mean over seeds. Brackets: 95 percent cluster bootstrap intervals
 (1,000 resamples of conversations). H4 predicts a positive difference (conversation minus
-flow). Undecided: the interval includes zero, so H4 is not supported.}\label{tab:rq4-h4}
+flow). Undecided: the interval includes zero, so H4 is neither supported nor reversed.}\label{tab:rq4-h4}
 \small
 \begin{tabularx}{\linewidth}{@{}lLllll@{}}
 \toprule
@@ -1018,8 +1145,8 @@ Benchmark & Setting & $W$, flow & $W$, conversation & Difference & Verdict \\
     body = (r"""\begin{sidewaystable}
 \caption{What each sensitivity setting changes. H4: the difference in Kendall's $W$, conversation
 minus flow, with its interval. H2 at the flow and the conversation unit. Class verdicts: how many
-classes change their exporter-against-model verdict at the conversation unit (grouped split, common
-population). Share direction: how many classes change the direction in which the exporter share
+classes change their release-against-model verdict at the conversation unit (grouped split, common
+population). Share direction: how many classes change the direction in which the release share
 moves from the flow to the conversation unit. A class whose verdict becomes not estimable is not
 counted as a change. Changed: the conclusions that differ from the primary setting.}\label{tab:rq4-sens}
 \small
@@ -1134,9 +1261,10 @@ Prevalence: the published and per-flow gaps use each release's test data as the 
 the shared-conversation and per-conversation gaps use the subsample of Section~\ref{sec:protocol},
 in which attacks are more prevalent. Recall (R3, and R4 Fuzzers and Worms) does not depend on class
 prevalence; F1 and MCC do. R1 models: RF random forest, DT decision tree, LDA linear
-discriminant analysis. Brackets: 95 percent paired cluster bootstrap intervals over conversations.
-Verdicts: zero by construction, the two releases are one arm under schedule labels; data not
-obtained, the release could not be downloaded. R5 rows name the capture day after the
+discriminant analysis. R3 variants as named by Lanvin et al.: R, packets reordered; P, Thursday
+port scan labelled; D, duplicated packets kept. Brackets: 95 percent paired cluster bootstrap
+intervals over conversations.
+Verdicts: zero by construction, the two releases are one arm under schedule labels. R5 rows name the capture day after the
 metric.}\label{tab:rq5}
 """ + head + "\n".join(lines[:k1]) + foot + r"""
 \begin{sidewaystable}
@@ -1154,6 +1282,9 @@ metric.}\label{tab:rq5}
       "phase8/verdicts_sched.csv")
     M("RQfiveNotSupported", word(int(cnt.get("not supported", 0))),
       "phase8/verdicts_sched.csv, not supported other than by construction")
+    rev = v[v["verdict"].str.startswith("reverses")]
+    M("RevFiveReverseProxy", word(int(rev["proxy"].notna().sum())),
+      "phase8/verdicts_sched.csv, reversals whose conversation step uses a proxy release")
     return out
 
 
@@ -1237,15 +1368,15 @@ def rq4_prose():
                                      f"{f3(x['arm_share'])} [{f3(x['arm_share_lo'])}, {f3(x['arm_share_hi'])}]",
                                      f3(x["spread_arm_means"]), low]) + r" \\")
     body = (r"""\begin{table}[t]
-\caption{Classes with a large residual exporter effect at the conversation unit (grouped split,
-common population): exporter share of the variance in per-class F1 at least \setnum{0.25} and a
+\caption{Classes with a large residual release effect at the conversation unit (grouped split,
+common population): release share of the variance in per-class F1 at least \setnum{0.25} and a
 spread of arm means of F1 of at least \setnum{0.05}. Brackets: 95 percent cluster bootstrap
 intervals. Last column: the two arms with the lowest mean F1 over three models and five
 seeds.}\label{tab:rq4-residual}
 \small
 \begin{tabularx}{\linewidth}{@{}lllL@{}}
 \toprule
-Class & Exporter share & Spread & Lowest arms (mean F1) \\
+Class & Release share & Spread & Lowest arms (mean F1) \\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule
@@ -1491,7 +1622,7 @@ minimum samples per leaf. LightGBM: number of leaves and learning rate. Multilay
 hidden layer sizes and L2 penalty. UNSW-NB15 original is the release with duplicate records dropped; the
 sensitivity arms of UNSW-NB15 are not listed.}\label{tab:hyper}
 \small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}lllll@{}}
 \toprule
  & & Random forest & LightGBM & Multilayer perceptron \\
@@ -1590,6 +1721,10 @@ def main():
     outs += rq1_thursday() + rq4_prose() + rq5_prose() + appendix()
     import review_numbers
     outs += review_numbers.review(M, write, f3, s3, n, pct, word)
+    import referee_numbers   # before revision_numbers, whose summary table reads its macros
+    outs += referee_numbers.referee(M, write, f3, s3, n, pct, word, ARM_NAME, CLASS_NAME)
+    import revision_numbers
+    outs += revision_numbers.revision(M, write, f3, s3, n, pct, word)
     outs.append(write("numbers.tex", M.tex(), "04_Results (see the comment on each line)"))
     keep = ("RQonePairs", "RQoneConvJaccardMin", "RQoneFlowJaccardMin", "RQoneFtpFpcOrig",
             "RQoneFtpFpcWtmc", "RQoneSshFpcOrig", "RQoneSshFpcWtmc", "RQoneAlphaCic", "RQoneAlphaUnsw")
@@ -1615,6 +1750,8 @@ def main():
            P8 / "decomp" / "R2_gaps.csv", P8 / "decomp" / "R4_gaps.csv"]
     ins += [P4 / "unsw_near_repeats.csv", P3 / "unsw_protocol_names.csv", P3 / "unsw_trunc_window.csv"]
     ins += sorted(p for p in (RES / "phase11").rglob("*.csv"))
+    ins += sorted((RES / "revision").glob("*.csv")) + sorted((RES / "revision" / "m6").glob("*.csv"))
+    ins += sorted((RES / "revision" / "referee").glob("*.csv"))
     try:
         from manifest import write_manifest
         write_manifest("make_numbers", inputs=ins, outputs=outs, out_dir=RES / "freeze" / "manifests")

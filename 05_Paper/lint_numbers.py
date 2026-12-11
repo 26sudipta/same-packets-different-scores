@@ -5,7 +5,7 @@ Step 9.2: find numbers typed in the manuscript that no script produced.
 
 Text inside \\pending and \\tocheck is skipped: those draft markers must all be gone before
 submission and are counted by build.sh. A number is allowed when it is inside a macro from numbers.tex or inside \\litnum, \\setnum or
-\\docnum, part of a name (CICIDS2017, NF-UNSW-NB15-v3, RQ1, H2, L2, checklist items P1 and E1), a year or a date, a cross
+\\docnum, part of a name (CICIDS2017, NF-UNSW-NB15-v3, RQ1, H2, L2, checklist items P1 and E1, re-extraction runs A0, A1 and K1 to K3), a year or a date, a cross
 reference, or layout (column widths, rotations, rules). Inside maths the integers 0, 1 and 2 are
 allowed, as they appear in formulas. Everything else is printed with its line number, and the
 exit status is the number of findings plus the number of \\VERIFYNUM markers. Line numbers count
@@ -20,7 +20,7 @@ TEX = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "springer" / "manuscrip
 
 NAMES = [r"NF-UNSW-NB15-v[23]", r"BCCC-CIC-IDS2017", r"CSE-CIC-IDS2018", r"LYCOS-IDS2017", r"CICIDS2017",
          r"UNSW-NB15", r"WTMC-2021", r"CRiSIS-2022", r"NFS-2023(?:-nTE|-TE)?", r"KDD CUP 99",
-         r"NetFlow v3", r"RQ[1-5]", r"\bR[1-5]\b", r"\bH[24]\b", r"\bL2\b", r"\bP[1-3]\b", r"\bE[1-4]\b", r"\bF1\b", r"SHA-256", r"IPv[46]"]
+         r"NetFlow v3", r"RQ[1-5]", r"\bR[1-5]\b", r"\bH[24]\b", r"\bL2\b", r"\bP[1-3]\b", r"\bE[1-4]\b", r"\bA[01]\b", r"\bK[1-3]\b", r"\bF1\b", r"\bAC1\b", r"SHA-256", r"IPv[46]"]
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 
 
@@ -46,8 +46,10 @@ def main():
     src = TEX.read_text()
     # prose kept in other files (05_Paper/sections) is checked as part of the manuscript;
     # generated tables (05_Paper/tables) are not, since the script wrote them
-    src = re.sub(r"\\input\{(\.\./sections/[^}]+)\}",
+    src = re.sub(r"\\input\{((?:\.\./)?sections/[^}]+)\}",
                  lambda m: (TEX.parent / m.group(1)).read_text(), src)
+    # the supplement is checked the same way (python3 lint_numbers.py springer/supplement.tex); a
+    # file named in a section's \input that lies outside ../sections is not read, as before
     verify = src.count(r"\VERIFYNUM{")
     start = src.find(r"\begin{document}")
     body = src[max(start, 0):]
@@ -58,7 +60,7 @@ def main():
     body = re.sub(r"\\begin\{equation\}.*?\\end\{equation\}", maths, body, flags=re.S)
     body = re.sub(r"\$[^$]*\$", maths, body)
     for cmd in ("pending", "tocheck", "litnum", "setnum", "docnum", "cite", "ref", "eqref", "label", "url", "input",
-                "includegraphics", "bibliography", "email", "VERIFYNUM", "cmidrule", "multicolumn",
+                "includegraphics", "bibliography", "email", "ead", "VERIFYNUM", "cmidrule", "multicolumn",
                 "rotatebox", "resizebox", "setlength", "begin", "end", "affil", "author",
                 "footnotetext"):
         body = strip_braced(body, cmd)

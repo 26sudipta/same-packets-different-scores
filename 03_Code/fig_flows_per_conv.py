@@ -54,6 +54,8 @@ MAIN = ["benign", "ftp_patator", "ssh_patator", "dos_hulk", "ddos", "dos_slowlor
 SEG = [("share_1", "1", "#86b6ef"), ("share_2", "2", "#3987e5"),
        ("share_3", "3", "#1c5cab"), ("share_4plus", "4+", "#0d366b")]
 INK, MUTED, GRID = S.INK, S.MUTED, S.GRID
+GAP = 0.6         # pt, white gap between touching segments
+MIN_GAP = 0.01    # segments under 1 percent get no gap, so the gap does not show as a stray line
 
 
 def panel(ax, d, arms, title, show_arms, k, show_x=True, show_n=True):
@@ -61,15 +63,20 @@ def panel(ax, d, arms, title, show_arms, k, show_x=True, show_n=True):
     y = list(range(len(arms)))[::-1]
     left = pd.Series(0.0, index=d.index)
     for col, _, colour in SEG:
-        ax.barh(y, d[col], left=left, height=0.62, color=colour,
-                edgecolor="white", linewidth=0.8)
+        ax.barh(y, d[col], left=left, height=0.66, color=colour, edgecolor="white",
+                linewidth=[GAP if w >= MIN_GAP else 0 for w in d[col]])
         left = left + d[col]
     for yi, a in zip(y, arms):
-        ax.text(1.03, yi, f"{d.loc[a, 'fpc']:.2f}", va="center", ha="left", color=INK,
+        ax.text(1.04, yi, f"{d.loc[a, 'fpc']:.2f}", va="center", ha="left", color=INK,
                 fontsize=S.SMALL)
-    ax.set_xlim(0, 1.25)
+    ax.text(1.04, len(arms) - 0.45, "mean", va="bottom", ha="left", color=MUTED,
+            fontsize=S.SMALL)
+    ax.set_ylim(-0.5, len(arms) + 0.35)
+    ax.set_xlim(0, 1.22)
     ax.set_xticks([0, 0.5, 1])
     ax.set_xticklabels(["0", "50%", "100%"] if show_x else [])
+    ax.tick_params(axis="x", length=3 if show_x else 0)
+    ax.spines["bottom"].set_visible(show_x)
     ax.set_yticks(y)
     ax.tick_params(axis="y", length=0)
     ax.set_yticklabels([ARM_NAME[a] for a in arms] if show_arms else [])
@@ -82,14 +89,14 @@ def panel(ax, d, arms, title, show_arms, k, show_x=True, show_n=True):
 
 
 def figure(df, classes, arms, ncol, path, compact=False):
-    """classes: (key, title) or (key, title, show_n). compact (the appendix figures) keeps
-    the x labels on the lowest panel of each column only, so the page height of 234 mm the
-    guidelines allow is not exceeded."""
+    """classes: (key, title) or (key, title, show_n). The x labels sit on the lowest panel of
+    each column only; compact (the appendix figures) packs the rows tighter, so the page height
+    of 234 mm the guidelines allow is not exceeded."""
     nrow = -(-len(classes) // ncol)
     if compact:
-        h = 0.135 * len(arms) * nrow + 0.38 * nrow + 0.6
+        h = 0.135 * len(arms) * nrow + 0.42 * nrow + 0.75
     else:
-        h = 0.17 * len(arms) * nrow + 0.62 * nrow + 0.45
+        h = 0.17 * len(arms) * nrow + 0.5 * nrow + 0.75
     assert h <= 234 * S.MM, f"{path.name} is {h / S.MM:.0f} mm high, more than 234 mm"
     fig, axes = plt.subplots(nrow, ncol, figsize=(S.FULL, h), squeeze=False)
     for k, ax in enumerate(axes.flat):
@@ -98,11 +105,12 @@ def figure(df, classes, arms, ncol, path, compact=False):
             continue
         c, label, show_n = (classes[k] + (True,))[:3]
         panel(ax, df[df["class"] == c], arms, label, k % ncol == 0, k,
-              show_x=not compact or k + ncol >= len(classes), show_n=show_n)
+              show_x=k + ncol >= len(classes), show_n=show_n)
     handles = [plt.Rectangle((0, 0), 1, 1, color=col) for _, _, col in SEG]
     fig.legend(handles, [n for _, n, _ in SEG], title="Records per conversation",
                ncol=4, loc="upper center", frameon=False, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0, 0, 1, 1 - 0.4 / h))
+    fig.text(0.5, 0.005, "Share of conversations", ha="center", va="bottom", color=INK)
+    fig.tight_layout(rect=(0, 0.14 / h, 1, 1 - 0.4 / h))
     return S.save(fig, path)  # no timestamp: reruns are byte identical
 
 

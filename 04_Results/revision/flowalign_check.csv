@@ -1,0 +1,8 @@
+what,n_frozen,n_tool,differ
+conversations,2025711,2025711,0
+records unsw_original,2540044,2540044,0
+records nf_unsw_v3,2365424,2365424,0
+records cic_unsw,3540241,3540241,0
+pairs cic_unsw nf_unsw_v3,1929848,1929848,0
+pairs cic_unsw unsw_original,2039335,2039335,0
+pairs nf_unsw_v3 unsw_original,1888316,1888316,0

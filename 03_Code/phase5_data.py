@@ -96,7 +96,11 @@ def unsw_flags(rec):
     return dup, near
 
 
-def build(bench, days=None, tag="main", benign_fraction=None, attack_cap=None):
+def build(bench, days=None, tag="main", benign_fraction=None, attack_cap=None, meta_only=False,
+          arms=None):
+    """arms: build only these arm tables, reading only their records (low memory). The
+    subsample is drawn on conversations, so the tables are those of a build of every arm;
+    the frozen summary tables are then not written."""
     t_start = time.time()
     cfg = I.BENCHMARKS[bench]
     days = days or cfg["days"]
@@ -110,7 +114,8 @@ def build(bench, days=None, tag="main", benign_fraction=None, attack_cap=None):
         d = FROZEN / bench / day
         t = pd.read_parquet(d / "conversations.parquet",
                             columns=["conv", "key_str", "cs", "sched", "in_all"])
-        r = pd.read_parquet(d / "records.parquet", columns=REC_COLS)
+        r = pd.read_parquet(d / "records.parquet", columns=REC_COLS,
+                            filters=[("arm", "in", list(arms))] if arms else None)
         r["arm"] = r["arm"].astype(str)
         r["file"] = r["file"].astype(str)
         if bench == "UNSW-NB15":
@@ -141,8 +146,18 @@ def build(bench, days=None, tag="main", benign_fraction=None, attack_cap=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     ftab, outputs = [], []
-    for arm in cfg["arms"]:
+    for arm in arms or cfg["arms"]:
         a = rec[rec["arm"] == arm].reset_index(drop=True)
+        meta_cols = ["gconv", "day", "sched", "in_all", "bytes", "file", "row"] + \
+            [f"g{s_}" for s_ in SEEDS] + [f"r{s_}" for s_ in SEEDS]
+        if bench == "UNSW-NB15":
+            meta_cols += ["dup", "near"]
+        if meta_only:   # the rows and order of the full table, without the features (low memory)
+            p = out_dir / f"{arm}.parquet"
+            R.write_atomic(a[meta_cols].to_parquet, p, index=False)
+            outputs.append(p)
+            print(f"{arm}: {len(a):,} records, meta only", flush=True)
+            continue
         parts, dropped = [], None
         for f, g in a.groupby("file", sort=True):
             path = next(p for p in R.files(arm) if p.name == f)
@@ -153,15 +168,11 @@ def build(bench, days=None, tag="main", benign_fraction=None, attack_cap=None):
             parts.append(x)
         x = pd.concat(parts).sort_index()
         x, levels = F.code_strings(x, arm)
-        meta_cols = ["gconv", "day", "sched", "in_all", "bytes", "file", "row"] + \
-            [f"g{s_}" for s_ in SEEDS] + [f"r{s_}" for s_ in SEEDS]
-        if bench == "UNSW-NB15":
-            meta_cols += ["dup", "near"]
         m = a[meta_cols].copy()
         fx = pd.DataFrame(F.to_matrix(x), columns=["f:" + c for c in x.columns])
         out = pd.concat([m, fx], axis=1)
         p = out_dir / f"{arm}.parquet"
-        out.to_parquet(p, index=False)
+        R.write_atomic(out.to_parquet, p, index=False)
         outputs.append(p)
         ftab.append({"benchmark": bench, "arm": arm, "n_features": x.shape[1],
                      "features": ";".join(x.columns),
@@ -169,21 +180,23 @@ def build(bench, days=None, tag="main", benign_fraction=None, attack_cap=None):
                      "coded_strings": ";".join(levels), "records": len(out)})
         print(f"{arm}: {len(out):,} records, {x.shape[1]} features "
               f"({time.time() - t_start:.0f} s)", flush=True)
+    if meta_only:
+        return None, None
     ft = pd.DataFrame(ftab)
     counts = table.groupby("sched").agg(conversations=("keep", "size"), kept=("keep", "sum"))
     counts = counts.reset_index()
     counts.insert(0, "benchmark", bench)
-    if tag == "main":
+    if tag == "main" and not arms:
         fp = OUT / "feature_table.csv"
         old = pd.read_csv(fp) if fp.is_file() else pd.DataFrame()
         if len(old):
             old = old[old["benchmark"] != bench]
-        pd.concat([old, ft], ignore_index=True).to_csv(fp, index=False)
+        R.write_atomic(pd.concat([old, ft], ignore_index=True).to_csv, fp, index=False)
         cp = OUT / "subsample_counts.csv"
         old = pd.read_csv(cp) if cp.is_file() else pd.DataFrame()
         if len(old):
             old = old[old["benchmark"] != bench]
-        pd.concat([old, counts], ignore_index=True).to_csv(cp, index=False)
+        R.write_atomic(pd.concat([old, counts], ignore_index=True).to_csv, cp, index=False)
         write_manifest(f"phase5_data_{bench}", inputs=[SETTINGS], outputs=[fp, cp] + outputs,
                        params={"benchmark": bench, "days": days, "benign_fraction": bf,
                                "attack_cap": cap, "subsample_seed": SUBSAMPLE_SEED,
@@ -198,7 +211,13 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="main")
     ap.add_argument("--benign-fraction", type=float)
     ap.add_argument("--attack-cap", type=int)
+    ap.add_argument("--meta-only", action="store_true",
+                    help="write only the metadata columns (enough for the stored-prediction analyses)")
+    ap.add_argument("--arms", nargs="*", help="build only these arms (low memory)")
     a = ap.parse_args()
-    ft, counts = build(a.bench, a.days, a.tag, a.benign_fraction, a.attack_cap)
+    ft, counts = build(a.bench, a.days, a.tag, a.benign_fraction, a.attack_cap, a.meta_only,
+                       a.arms)
+    if a.meta_only:
+        sys.exit(0)
     print(ft[["arm", "n_features", "records"]].to_string())
     print(counts.to_string())

@@ -1,0 +1,5 @@
+benchmark,setting,kind,eligible,exporter_above,model_above,h2
+CICIDS2017,conversations,raw,7,6,1,holds
+CICIDS2017,seeds and conversations,raw,7,6,1,holds
+UNSW-NB15,conversations,raw,6,6,0,holds
+UNSW-NB15,seeds and conversations,raw,6,6,0,holds

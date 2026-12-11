@@ -1,0 +1,120 @@
+M6 hand check, m6_k3 against A0, Wednesday (m6_grid.py hand)
+
+case 1: dos_hulk: fewer records than A0; frozen conversation 140099, sched dos_hulk, key 172.16.0.1:51312|192.168.10.50:80|6, span 149.116 s
+   m6_a0    row  205724  172.16.0.1:51312 > 192.168.10.50:80  start  -283.835 s  dur     0.164 s  bytes     12777  own dos_hulk  conv 140096
+   m6_a0    row  220898  172.16.0.1:51312 > 192.168.10.50:80  start  -197.733 s  dur     0.214 s  bytes     12766  own dos_hulk  conv 140097
+   m6_a0    row  236153  172.16.0.1:51312 > 192.168.10.50:80  start   -98.979 s  dur     0.171 s  bytes     12711  own dos_hulk  conv 140098
+*  m6_a0    row  256105  172.16.0.1:51312 > 192.168.10.50:80  start    +0.867 s  dur   115.837 s  bytes     20466  own dos_hulk  conv 140099
+*  m6_a0    row  273041  172.16.0.1:51312 > 192.168.10.50:80  start  +148.767 s  dur     0.001 s  bytes       140  own benign  conv 140099
+   m6_k3    row  200533  172.16.0.1:51312 > 192.168.10.50:80  start  -283.835 s  dur     0.164 s  bytes     12777  own dos_hulk  conv 140096
+   m6_k3    row  214671  172.16.0.1:51312 > 192.168.10.50:80  start  -197.733 s  dur     0.214 s  bytes     12766  own dos_hulk  conv 140097
+   m6_k3    row  229539  172.16.0.1:51312 > 192.168.10.50:80  start   -98.979 s  dur     0.171 s  bytes     12711  own dos_hulk  conv 140098
+*  m6_k3    row  257015  172.16.0.1:51312 > 192.168.10.50:80  start    +0.867 s  dur   147.901 s  bytes     20606  own dos_hulk  conv 140099
+
+case 2: dos_slowhttptest: fewer records than A0; frozen conversation 63015, sched dos_slowhttptest, key 172.16.0.1:38622|192.168.10.50:80|6, span 137.000 s
+*  m6_a0    row   84157  172.16.0.1:38622 > 192.168.10.50:80  start    +0.495 s  dur    83.375 s  bytes      4894  own dos_slowhttptest  conv 63015
+*  m6_a0    row   87698  172.16.0.1:38622 > 192.168.10.50:80  start  +136.222 s  dur    -0.000 s  bytes       477  own dos_slowhttptest  conv 63015
+*  m6_k3    row   84487  172.16.0.1:38622 > 192.168.10.50:80  start    +0.495 s  dur   135.727 s  bytes      5371  own dos_slowhttptest  conv 63015
+
+case 3: benign: fewer records than A0; frozen conversation 311250, sched benign, key 192.168.10.17:56579|199.59.149.243:443|6, span 182.245 s
+*  m6_a0    row   55139  192.168.10.17:56579 > 199.59.149.243:443  start    +0.726 s  dur   117.809 s  bytes      7056  own benign  conv 311250
+*  m6_a0    row   60600  192.168.10.17:56579 > 199.59.149.243:443  start  +177.289 s  dur     4.245 s  bytes       903  own benign  conv 311250
+*  m6_k3    row   55553  192.168.10.17:56579 > 199.59.149.243:443  start    +0.726 s  dur   180.808 s  bytes      7959  own benign  conv 311250
+
+case 4: benign: fewer records than A0; frozen conversation 1703, sched benign, key 104.19.194.102:443|192.168.10.15:56577|6, span 182.203 s
+*  m6_a0    row  364797  192.168.10.15:56577 > 104.19.194.102:443  start    +0.387 s  dur   117.839 s  bytes      5895  own benign  conv 1703
+*  m6_a0    row  367121  192.168.10.15:56577 > 104.19.194.102:443  start  +176.165 s  dur     5.203 s  bytes       685  own benign  conv 1703
+*  m6_k3    row  358993  192.168.10.15:56577 > 104.19.194.102:443  start    +0.387 s  dur   180.981 s  bytes      6580  own benign  conv 1703
+
+case 5: same count as A0, several records; frozen conversation 353373, sched benign, key 192.168.10.1:53|192.168.10.3:61202|17, span 163.031 s
+*  m6_a0    row   75787  192.168.10.3:61202 > 192.168.10.1:53  start    +0.312 s  dur     0.024 s  bytes       239  own benign  conv 353373
+*  m6_a0    row   78529  192.168.10.3:61202 > 192.168.10.1:53  start  +162.106 s  dur     0.031 s  bytes       224  own benign  conv 353373
+*  m6_k3    row   61879  192.168.10.3:61202 > 192.168.10.1:53  start    +0.312 s  dur     0.024 s  bytes       239  own benign  conv 353373
+*  m6_k3    row   76894  192.168.10.3:61202 > 192.168.10.1:53  start  +162.106 s  dur     0.031 s  bytes       224  own benign  conv 353373
+
+case 6: differs from A0 (filler); frozen conversation 3417, sched benign, key 104.31.88.62:443|192.168.10.8:55730|6, span 182.113 s
+*  m6_a0    row  374177  192.168.10.8:55730 > 104.31.88.62:443  start    +0.788 s  dur   117.446 s  bytes      8030  own benign  conv 3417
+*  m6_a0    row  376516  192.168.10.8:55730 > 104.31.88.62:443  start  +176.769 s  dur     5.113 s  bytes       685  own benign  conv 3417
+*  m6_k3    row  367758  192.168.10.8:55730 > 104.31.88.62:443  start    +0.788 s  dur   181.094 s  bytes      8715  own benign  conv 3417
+
+case 7: differs from A0 (filler); frozen conversation 201911, sched benign, key 172.217.10.10:443|192.168.10.16:52054|6, span 350.716 s
+*  m6_a0    row  488781  192.168.10.16:52054 > 172.217.10.10:443  start    +0.336 s  dur   118.897 s  bytes      8582  own benign  conv 201911
+*  m6_a0    row  490691  192.168.10.16:52054 > 172.217.10.10:443  start  +169.247 s  dur   117.052 s  bytes      1480  own benign  conv 201911
+*  m6_a0    row  493012  192.168.10.16:52054 > 172.217.10.10:443  start  +345.278 s  dur     4.717 s  bytes       829  own benign  conv 201911
+*  m6_k3    row  478608  192.168.10.16:52054 > 172.217.10.10:443  start    +0.336 s  dur   349.659 s  bytes     10891  own benign  conv 201911
+
+case 8: differs from A0 (filler); frozen conversation 208743, sched benign, key 172.217.12.174:443|192.168.10.9:21245|6, span 622.427 s
+*  m6_a0    row  419956  192.168.10.9:21245 > 172.217.12.174:443  start    +0.678 s  dur   118.891 s  bytes      4119  own benign  conv 208743
+*  m6_a0    row  420983  192.168.10.9:21245 > 172.217.12.174:443  start  +151.118 s  dur   117.423 s  bytes     24608  own benign  conv 208743
+*  m6_a0    row  421549  192.168.10.9:21245 > 172.217.12.174:443  start  +298.099 s  dur   116.531 s  bytes      2250  own benign  conv 208743
+*  m6_a0    row  425764  192.168.10.9:21245 > 172.217.12.174:443  start  +441.066 s  dur   117.441 s  bytes      2082  own benign  conv 208743
+*  m6_a0    row  431692  192.168.10.9:21245 > 172.217.12.174:443  start  +617.267 s  dur     4.427 s  bytes       685  own benign  conv 208743
+*  m6_k3    row  412260  192.168.10.9:21245 > 172.217.12.174:443  start    +0.678 s  dur   621.016 s  bytes     33744  own benign  conv 208743
+
+case 9: differs from A0 (filler); frozen conversation 234404, sched benign, key 192.168.10.12:44590|37.9.239.33:443|6, span 181.239 s
+*  m6_a0    row  345827  192.168.10.12:44590 > 37.9.239.33:443  start    +0.189 s  dur   117.835 s  bytes    118320  own benign  conv 234404
+*  m6_a0    row  347785  192.168.10.12:44590 > 37.9.239.33:443  start  +176.906 s  dur     4.239 s  bytes       763  own benign  conv 234404
+*  m6_k3    row  340520  192.168.10.12:44590 > 37.9.239.33:443  start    +0.189 s  dur   180.956 s  bytes    119083  own benign  conv 234404
+
+case 10: differs from A0 (filler); frozen conversation 208034, sched benign, key 172.217.12.162:443|192.168.10.9:19862|6, span 181.463 s
+*  m6_a0    row  380359  192.168.10.9:19862 > 172.217.12.162:443  start    +0.291 s  dur   117.676 s  bytes      7854  own benign  conv 208034
+*  m6_a0    row  382642  192.168.10.9:19862 > 172.217.12.162:443  start  +176.316 s  dur     4.463 s  bytes       911  own benign  conv 208034
+*  m6_k3    row  374179  192.168.10.9:19862 > 172.217.12.162:443  start    +0.291 s  dur   180.488 s  bytes      8765  own benign  conv 208034
+
+case 11: differs from A0 (filler); frozen conversation 467462, sched benign, key 192.168.10.9:23402|54.178.143.141:443|6, span 182.421 s
+*  m6_a0    row  494903  192.168.10.9:23402 > 54.178.143.141:443  start    +0.371 s  dur   118.586 s  bytes      9739  own benign  conv 467462
+*  m6_a0    row  497245  192.168.10.9:23402 > 54.178.143.141:443  start  +176.755 s  dur     5.421 s  bytes       685  own benign  conv 467462
+*  m6_k3    row  484291  192.168.10.9:23402 > 54.178.143.141:443  start    +0.371 s  dur   181.805 s  bytes     10424  own benign  conv 467462
+
+case 12: differs from A0 (filler); frozen conversation 214023, sched benign, key 173.194.204.155:443|192.168.10.12:44112|6, span 182.603 s
+*  m6_a0    row   87500  192.168.10.12:44112 > 173.194.204.155:443  start    +0.639 s  dur   116.942 s  bytes     16370  own benign  conv 214023
+*  m6_a0    row   90311  192.168.10.12:44112 > 173.194.204.155:443  start  +176.313 s  dur     5.603 s  bytes       763  own benign  conv 214023
+*  m6_k3    row   86719  192.168.10.12:44112 > 173.194.204.155:443  start    +0.639 s  dur   181.277 s  bytes     17133  own benign  conv 214023
+
+case 13: differs from A0 (filler); frozen conversation 204775, sched benign, key 172.217.10.66:443|192.168.10.12:54872|6, span 842.195 s
+*  m6_a0    row  377272  192.168.10.12:54872 > 172.217.10.66:443  start    +0.513 s  dur    86.823 s  bytes     47612  own benign  conv 204775
+*  m6_a0    row  379694  192.168.10.12:54872 > 172.217.10.66:443  start  +122.835 s  dur   112.496 s  bytes    113487  own benign  conv 204775
+*  m6_a0    row  380995  192.168.10.12:54872 > 172.217.10.66:443  start  +244.895 s  dur   119.874 s  bytes     89879  own benign  conv 204775
+*  m6_a0    row  382762  172.217.10.66:443 > 192.168.10.12:54872  start  +365.041 s  dur   119.912 s  bytes    194398  own benign  conv 204775
+*  m6_a0    row  384511  172.217.10.66:443 > 192.168.10.12:54872  start  +485.203 s  dur   119.794 s  bytes     65925  own benign  conv 204775
+*  m6_a0    row  386425  172.217.10.66:443 > 192.168.10.12:54872  start  +605.214 s  dur    62.704 s  bytes     46085  own benign  conv 204775
+*  m6_a0    row  388221  192.168.10.12:54872 > 172.217.10.66:443  start  +726.117 s  dur   115.195 s  bytes     79329  own benign  conv 204775
+*  m6_k3    row  371851  192.168.10.12:54872 > 172.217.10.66:443  start    +0.513 s  dur   840.799 s  bytes    636715  own benign  conv 204775
+
+case 14: differs from A0 (filler); frozen conversation 14645, sched benign, key 157.240.18.19:443|192.168.10.9:18949|6, span 182.106 s
+*  m6_a0    row  353606  192.168.10.9:18949 > 157.240.18.19:443  start    +0.309 s  dur   116.776 s  bytes      6154  own benign  conv 14645
+*  m6_a0    row  355839  192.168.10.9:18949 > 157.240.18.19:443  start  +175.028 s  dur     6.106 s  bytes       976  own benign  conv 14645
+*  m6_k3    row  349316  192.168.10.9:18949 > 157.240.18.19:443  start    +0.309 s  dur   180.825 s  bytes      7130  own benign  conv 14645
+
+case 15: differs from A0 (filler); frozen conversation 464764, sched benign, key 192.168.10.9:18807|199.59.148.12:443|6, span 182.144 s
+*  m6_a0    row  348195  192.168.10.9:18807 > 199.59.148.12:443  start    +0.534 s  dur   117.547 s  bytes      8098  own benign  conv 464764
+*  m6_a0    row  349617  192.168.10.9:18807 > 199.59.148.12:443  start  +176.721 s  dur     5.143 s  bytes       876  own benign  conv 464764
+*  m6_k3    row  342875  192.168.10.9:18807 > 199.59.148.12:443  start    +0.534 s  dur   181.330 s  bytes      8974  own benign  conv 464764
+
+case 16: differs from A0 (filler); frozen conversation 204562, sched benign, key 172.217.10.3:443|192.168.10.8:56449|6, span 509.420 s
+*  m6_a0    row  394376  192.168.10.8:56449 > 172.217.10.3:443  start    +0.015 s  dur   118.873 s  bytes      8808  own benign  conv 204562
+*  m6_a0    row  401989  192.168.10.8:56449 > 172.217.10.3:443  start  +177.575 s  dur   119.653 s  bytes      1722  own benign  conv 204562
+*  m6_a0    row  405069  192.168.10.8:56449 > 172.217.10.3:443  start  +326.541 s  dur   119.536 s  bytes      2301  own benign  conv 204562
+*  m6_a0    row  406792  192.168.10.8:56449 > 172.217.10.3:443  start  +504.587 s  dur     4.420 s  bytes       685  own benign  conv 204562
+*  m6_k3    row  388138  192.168.10.8:56449 > 172.217.10.3:443  start    +0.015 s  dur   508.992 s  bytes     13516  own benign  conv 204562
+
+case 17: differs from A0 (filler); frozen conversation 14953, sched benign, key 157.240.2.25:443|192.168.10.19:52519|6, span 182.817 s
+*  m6_a0    row   57510  192.168.10.19:52519 > 157.240.2.25:443  start    +0.882 s  dur   117.340 s  bytes    183203  own benign  conv 14953
+*  m6_a0    row   60941  192.168.10.19:52519 > 157.240.2.25:443  start  +177.190 s  dur     4.817 s  bytes      1128  own benign  conv 14953
+*  m6_k3    row   57570  192.168.10.19:52519 > 157.240.2.25:443  start    +0.882 s  dur   181.125 s  bytes    184331  own benign  conv 14953
+
+case 18: differs from A0 (filler); frozen conversation 4056, sched benign, key 104.88.42.42:443|192.168.10.8:53426|6, span 255.025 s
+*  m6_a0    row  304400  192.168.10.8:53426 > 104.88.42.42:443  start    +0.625 s  dur    73.410 s  bytes      9703  own benign  conv 4056
+*  m6_a0    row  306257  192.168.10.8:53426 > 104.88.42.42:443  start  +132.703 s  dur   117.117 s  bytes       840  own benign  conv 4056
+*  m6_a0    row  308070  192.168.10.8:53426 > 104.88.42.42:443  start  +254.920 s  dur     0.025 s  bytes       510  own benign  conv 4056
+*  m6_k3    row  302928  192.168.10.8:53426 > 104.88.42.42:443  start    +0.625 s  dur   254.320 s  bytes     11053  own benign  conv 4056
+
+case 19: differs from A0 (filler); frozen conversation 318, sched benign, key 104.106.246.231:443|192.168.10.12:49132|6, span 123.030 s
+*  m6_a0    row   39863  192.168.10.12:49132 > 104.106.246.231:443  start    +0.774 s  dur   118.927 s  bytes     45307  own benign  conv 318
+*  m6_a0    row   42219  192.168.10.12:49132 > 104.106.246.231:443  start  +122.898 s  dur     0.031 s  bytes       452  own benign  conv 318
+*  m6_k3    row   39801  192.168.10.12:49132 > 104.106.246.231:443  start    +0.774 s  dur   122.155 s  bytes     45759  own benign  conv 318
+
+case 20: differs from A0 (filler); frozen conversation 3293, sched benign, key 104.27.168.253:443|192.168.10.16:57470|6, span 189.113 s
+*  m6_a0    row  482747  192.168.10.16:57470 > 104.27.168.253:443  start    +0.596 s  dur    65.744 s  bytes    276773  own benign  conv 3293
+*  m6_a0    row  485083  192.168.10.16:57470 > 104.27.168.253:443  start  +125.203 s  dur    63.114 s  bytes       945  own benign  conv 3293
+*  m6_k3    row  474560  192.168.10.16:57470 > 104.27.168.253:443  start    +0.596 s  dur   187.721 s  bytes    277718  own benign  conv 3293

@@ -1,0 +1,3 @@
+error,reviewed,errors,tier_B_reviewed,tier_B_errors,tier_B_conv_share,tier_none_reviewed,tier_none_errors,tier_none_conv_share,upper95_weighted_error_share,second_reviewed,second_agree
+"key, span, boundary, label or pairing",109,0,45,0,0.0892,64,0,0.9108,0.0474,20,19
+initiator direction,109,2,45,2,0.0892,64,0,0.9108,0.0535,20,19

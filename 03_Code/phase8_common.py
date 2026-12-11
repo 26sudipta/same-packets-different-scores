@@ -126,7 +126,7 @@ def conv_lookup(arm):
     out["file"] = out["file"].astype(str)
     out["sched"] = out["sched"].astype(str)
     p.parent.mkdir(parents=True, exist_ok=True)
-    out.to_parquet(p, index=False)
+    R.write_atomic(out.to_parquet, p, index=False)
     return out
 
 

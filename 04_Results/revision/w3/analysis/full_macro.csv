@@ -1,0 +1,121 @@
+benchmark,setting,unit,arm,model,macro_fixed
+CICIDS2017,"subsample, seed 0",flow,cic_original,rf,0.9160773244352187
+CICIDS2017,"subsample, seed 0",flow,cic_original,lgbm,0.9133174844540511
+CICIDS2017,"subsample, seed 0",flow,cic_original,mlp,0.8879580915419708
+CICIDS2017,"subsample, seed 0",flow,wtmc2021,rf,0.925110916123406
+CICIDS2017,"subsample, seed 0",flow,wtmc2021,lgbm,0.9237968475190234
+CICIDS2017,"subsample, seed 0",flow,wtmc2021,mlp,0.9028403603642232
+CICIDS2017,"subsample, seed 0",flow,crisis2022_rpd,rf,0.9238103880357044
+CICIDS2017,"subsample, seed 0",flow,crisis2022_rpd,lgbm,0.9263980140179648
+CICIDS2017,"subsample, seed 0",flow,crisis2022_rpd,mlp,0.9058311596187
+CICIDS2017,"subsample, seed 0",flow,lycos,rf,0.9260032714937435
+CICIDS2017,"subsample, seed 0",flow,lycos,lgbm,0.9228252327418174
+CICIDS2017,"subsample, seed 0",flow,lycos,mlp,0.9023848804888491
+CICIDS2017,"subsample, seed 0",flow,nfs2023_nte,rf,0.9270651923739615
+CICIDS2017,"subsample, seed 0",flow,nfs2023_nte,lgbm,0.9232377082741811
+CICIDS2017,"subsample, seed 0",flow,nfs2023_nte,mlp,0.9007719960081242
+CICIDS2017,"subsample, seed 0",flow,nfs2023_te,rf,0.810821418144766
+CICIDS2017,"subsample, seed 0",flow,nfs2023_te,lgbm,0.8095259541473956
+CICIDS2017,"subsample, seed 0",flow,nfs2023_te,mlp,0.7970423282254959
+CICIDS2017,"subsample, seed 0",flow,bccc2017,rf,0.9506070024710446
+CICIDS2017,"subsample, seed 0",flow,bccc2017,lgbm,0.9498242459915663
+CICIDS2017,"subsample, seed 0",flow,bccc2017,mlp,0.7592058088213353
+CICIDS2017,"subsample, seed 0",conversation,cic_original,rf,0.9056714972613841
+CICIDS2017,"subsample, seed 0",conversation,cic_original,lgbm,0.8984881140251595
+CICIDS2017,"subsample, seed 0",conversation,cic_original,mlp,0.881401464015891
+CICIDS2017,"subsample, seed 0",conversation,wtmc2021,rf,0.9248786845064636
+CICIDS2017,"subsample, seed 0",conversation,wtmc2021,lgbm,0.9234958009136979
+CICIDS2017,"subsample, seed 0",conversation,wtmc2021,mlp,0.9025824759982695
+CICIDS2017,"subsample, seed 0",conversation,crisis2022_rpd,rf,0.9235501511709686
+CICIDS2017,"subsample, seed 0",conversation,crisis2022_rpd,lgbm,0.9260174969416658
+CICIDS2017,"subsample, seed 0",conversation,crisis2022_rpd,mlp,0.9053702372339076
+CICIDS2017,"subsample, seed 0",conversation,lycos,rf,0.9256211127646371
+CICIDS2017,"subsample, seed 0",conversation,lycos,lgbm,0.9225235501123215
+CICIDS2017,"subsample, seed 0",conversation,lycos,mlp,0.9025751773999923
+CICIDS2017,"subsample, seed 0",conversation,nfs2023_nte,rf,0.9276772696153865
+CICIDS2017,"subsample, seed 0",conversation,nfs2023_nte,lgbm,0.9239055013700986
+CICIDS2017,"subsample, seed 0",conversation,nfs2023_nte,mlp,0.9023209246403802
+CICIDS2017,"subsample, seed 0",conversation,nfs2023_te,rf,0.9123190679295305
+CICIDS2017,"subsample, seed 0",conversation,nfs2023_te,lgbm,0.910042902005625
+CICIDS2017,"subsample, seed 0",conversation,nfs2023_te,mlp,0.8916321979769207
+CICIDS2017,"subsample, seed 0",conversation,bccc2017,rf,0.9280798436760476
+CICIDS2017,"subsample, seed 0",conversation,bccc2017,lgbm,0.9290232873192964
+CICIDS2017,"subsample, seed 0",conversation,bccc2017,mlp,0.8199209106253876
+CICIDS2017,"full data, seed 0",flow,cic_original,rf,0.9052040992895433
+CICIDS2017,"full data, seed 0",flow,cic_original,lgbm,0.9027993797512797
+CICIDS2017,"full data, seed 0",flow,cic_original,mlp,0.8573347417173003
+CICIDS2017,"full data, seed 0",flow,wtmc2021,rf,0.9229820975862006
+CICIDS2017,"full data, seed 0",flow,wtmc2021,lgbm,0.9181314662615995
+CICIDS2017,"full data, seed 0",flow,wtmc2021,mlp,0.8935567448937344
+CICIDS2017,"full data, seed 0",flow,crisis2022_rpd,rf,0.9177152053925407
+CICIDS2017,"full data, seed 0",flow,crisis2022_rpd,lgbm,0.925607001001895
+CICIDS2017,"full data, seed 0",flow,crisis2022_rpd,mlp,0.8932443193303933
+CICIDS2017,"full data, seed 0",flow,lycos,rf,0.9185140327044793
+CICIDS2017,"full data, seed 0",flow,lycos,lgbm,0.9185063377235338
+CICIDS2017,"full data, seed 0",flow,lycos,mlp,0.8910481944368698
+CICIDS2017,"full data, seed 0",flow,nfs2023_nte,rf,0.9194530818315387
+CICIDS2017,"full data, seed 0",flow,nfs2023_nte,lgbm,0.9199184766036338
+CICIDS2017,"full data, seed 0",flow,nfs2023_nte,mlp,0.8924946798441652
+CICIDS2017,"full data, seed 0",flow,nfs2023_te,rf,0.806487223135008
+CICIDS2017,"full data, seed 0",flow,nfs2023_te,lgbm,0.8065063821695578
+CICIDS2017,"full data, seed 0",flow,nfs2023_te,mlp,0.791249904925972
+CICIDS2017,"full data, seed 0",flow,bccc2017,rf,0.9277955399956045
+CICIDS2017,"full data, seed 0",flow,bccc2017,lgbm,0.9226370484739369
+CICIDS2017,"full data, seed 0",flow,bccc2017,mlp,0.736609157143234
+CICIDS2017,"full data, seed 0",conversation,cic_original,rf,0.9024253693972434
+CICIDS2017,"full data, seed 0",conversation,cic_original,lgbm,0.896461498204772
+CICIDS2017,"full data, seed 0",conversation,cic_original,mlp,0.8895475910484656
+CICIDS2017,"full data, seed 0",conversation,wtmc2021,rf,0.9228057058832225
+CICIDS2017,"full data, seed 0",conversation,wtmc2021,lgbm,0.9180525714500694
+CICIDS2017,"full data, seed 0",conversation,wtmc2021,mlp,0.8929348225616042
+CICIDS2017,"full data, seed 0",conversation,crisis2022_rpd,rf,0.9173996416278173
+CICIDS2017,"full data, seed 0",conversation,crisis2022_rpd,lgbm,0.9252191931182314
+CICIDS2017,"full data, seed 0",conversation,crisis2022_rpd,mlp,0.8924315701057627
+CICIDS2017,"full data, seed 0",conversation,lycos,rf,0.9180367826354437
+CICIDS2017,"full data, seed 0",conversation,lycos,lgbm,0.9182622565532513
+CICIDS2017,"full data, seed 0",conversation,lycos,mlp,0.8917975013832463
+CICIDS2017,"full data, seed 0",conversation,nfs2023_nte,rf,0.9195023663019053
+CICIDS2017,"full data, seed 0",conversation,nfs2023_nte,lgbm,0.9203144580242052
+CICIDS2017,"full data, seed 0",conversation,nfs2023_nte,mlp,0.8927525462725722
+CICIDS2017,"full data, seed 0",conversation,nfs2023_te,rf,0.9066196473389203
+CICIDS2017,"full data, seed 0",conversation,nfs2023_te,lgbm,0.9062350142028982
+CICIDS2017,"full data, seed 0",conversation,nfs2023_te,mlp,0.8825386153920073
+CICIDS2017,"full data, seed 0",conversation,bccc2017,rf,0.9145810235136226
+CICIDS2017,"full data, seed 0",conversation,bccc2017,lgbm,0.9152020477590863
+CICIDS2017,"full data, seed 0",conversation,bccc2017,mlp,0.8287863474884908
+UNSW-NB15,"subsample, seed 0",flow,unsw_dedup,rf,0.7315667862894195
+UNSW-NB15,"subsample, seed 0",flow,unsw_dedup,lgbm,0.7438113188764134
+UNSW-NB15,"subsample, seed 0",flow,unsw_dedup,mlp,0.6508181722858153
+UNSW-NB15,"subsample, seed 0",flow,nf_unsw_v3,rf,0.782987637172534
+UNSW-NB15,"subsample, seed 0",flow,nf_unsw_v3,lgbm,0.7940233763063753
+UNSW-NB15,"subsample, seed 0",flow,nf_unsw_v3,mlp,0.7022656245618099
+UNSW-NB15,"subsample, seed 0",flow,cic_unsw,rf,0.5353412394101811
+UNSW-NB15,"subsample, seed 0",flow,cic_unsw,lgbm,0.5407925331909333
+UNSW-NB15,"subsample, seed 0",flow,cic_unsw,mlp,0.43845600265693224
+UNSW-NB15,"subsample, seed 0",conversation,unsw_dedup,rf,0.7096469486076373
+UNSW-NB15,"subsample, seed 0",conversation,unsw_dedup,lgbm,0.7241977597677087
+UNSW-NB15,"subsample, seed 0",conversation,unsw_dedup,mlp,0.6173653452400799
+UNSW-NB15,"subsample, seed 0",conversation,nf_unsw_v3,rf,0.7709685592061898
+UNSW-NB15,"subsample, seed 0",conversation,nf_unsw_v3,lgbm,0.7850680216150128
+UNSW-NB15,"subsample, seed 0",conversation,nf_unsw_v3,mlp,0.6799943114294645
+UNSW-NB15,"subsample, seed 0",conversation,cic_unsw,rf,0.6815934421757027
+UNSW-NB15,"subsample, seed 0",conversation,cic_unsw,lgbm,0.6850969872141796
+UNSW-NB15,"subsample, seed 0",conversation,cic_unsw,mlp,0.5431262810020918
+UNSW-NB15,"full data, seed 0",flow,unsw_dedup,rf,0.6687977875947368
+UNSW-NB15,"full data, seed 0",flow,unsw_dedup,lgbm,0.685763834634572
+UNSW-NB15,"full data, seed 0",flow,unsw_dedup,mlp,0.5906058921597701
+UNSW-NB15,"full data, seed 0",flow,nf_unsw_v3,rf,0.715325722580403
+UNSW-NB15,"full data, seed 0",flow,nf_unsw_v3,lgbm,0.709773194513215
+UNSW-NB15,"full data, seed 0",flow,nf_unsw_v3,mlp,0.6583372075609565
+UNSW-NB15,"full data, seed 0",flow,cic_unsw,rf,0.45451114428552797
+UNSW-NB15,"full data, seed 0",flow,cic_unsw,lgbm,0.46352438099189247
+UNSW-NB15,"full data, seed 0",flow,cic_unsw,mlp,0.3452062692824325
+UNSW-NB15,"full data, seed 0",conversation,unsw_dedup,rf,0.6462715683286415
+UNSW-NB15,"full data, seed 0",conversation,unsw_dedup,lgbm,0.6618427887969174
+UNSW-NB15,"full data, seed 0",conversation,unsw_dedup,mlp,0.5567147562677476
+UNSW-NB15,"full data, seed 0",conversation,nf_unsw_v3,rf,0.7021870041364714
+UNSW-NB15,"full data, seed 0",conversation,nf_unsw_v3,lgbm,0.6992676187254672
+UNSW-NB15,"full data, seed 0",conversation,nf_unsw_v3,mlp,0.6319219633767389
+UNSW-NB15,"full data, seed 0",conversation,cic_unsw,rf,0.5759634179736854
+UNSW-NB15,"full data, seed 0",conversation,cic_unsw,lgbm,0.5839711813325128
+UNSW-NB15,"full data, seed 0",conversation,cic_unsw,mlp,0.4213877640015352
