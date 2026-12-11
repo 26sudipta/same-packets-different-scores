@@ -70,4 +70,4 @@ their producers' terms and are not included.
 
 ## Citing
 
-See `CITATION.cff`. Every released version is archived on Zenodo: https://doi.org/10.5281/zenodo.23833797 (all versions).
+See `CITATION.cff`. The version used for the paper (v1.2.0) is archived on Zenodo: https://doi.org/10.5281/zenodo.25089962. All versions: https://doi.org/10.5281/zenodo.23833797.
