@@ -70,4 +70,4 @@ their producers' terms and are not included.
 
 ## Citing
 
-See `CITATION.cff`. The version used for the paper is v1.2.1, archived on Zenodo under the all-versions DOI https://doi.org/10.5281/zenodo.23833797 (v1.2.0: https://doi.org/10.5281/zenodo.25089962).
+See `CITATION.cff`. The version used for the paper is v1.2.1, archived on Zenodo as https://doi.org/10.5281/zenodo.25198556 (all versions: https://doi.org/10.5281/zenodo.23833797).
