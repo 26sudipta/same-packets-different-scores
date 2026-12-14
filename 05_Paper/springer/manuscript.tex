@@ -107,7 +107,7 @@ This comparison has a flaw. A new exporter changes the features of each flow, bu
 
 Earlier work shows that exporters affect detection scores \cite{haddadi2016,janatiidrissi2025,rassam2026}. In these designs, however, the flows under test change with each configuration. A change in score may then come from the detector or from what is counted, and the designs cannot separate the two.
 
-We separate them. We treat each published release as one rater of the same traffic and build a measurement instrument around it. The instrument puts every release on one clock, assigns every record to a conversation defined on the pooled records of all releases, and labels every conversation once from the attack schedule. The traffic, the scored conversations and the labels are then fixed by construction. Other things still differ between releases: the exporter version and settings, capture preparation, filters and the feature set (Table~\ref{tab:settings}). We therefore call the factor under study the release, and speak of the exporter only where two releases differ in one setting (RQ3). We use seven public releases of \cicids{} and three of UNSW-NB15. For RQ3 we also re-extract one capture day ourselves, changing one setting at a time.
+We separate them. We treat each published release as one rater of the same traffic and build a measurement instrument around it. The instrument puts every release on one clock, assigns every record to a conversation defined on the pooled records of all releases, and labels every conversation once from the attack schedule. The traffic, the scored conversations and the labels are then fixed by construction. Other things still differ between releases: the exporter version and settings, capture preparation, filters and the feature set (Section~\ref{sec:data}). We therefore call the factor under study the release, and speak of the exporter only where two releases differ in one setting (RQ3). We use seven public releases of \cicids{} and three of UNSW-NB15. For RQ3 we also re-extract one capture day ourselves, changing one setting at a time.
 
 We ask five questions.
 \begin{description}
@@ -126,13 +126,15 @@ We ask five questions.
 \item A test of conversation-level scoring as the remedy (RQ4), a re-examination of \RQfiveRows{} published contrasts between releases (RQ5), and a reporting checklist for producers of flow releases and for evaluators (Sections~\ref{sec:rq4} to~\ref{sec:discussion}).
 \end{enumerate}
 
+Section~\ref{sec:related} reviews work on flow exporters and on audits of benchmarks, and Section~\ref{sec:problem} states the problem and the hypotheses. The releases and the instrument follow in Sections~\ref{sec:data} and~\ref{sec:method}, the answers to RQ1 to RQ5 in Section~\ref{sec:results}. We then turn the results into a reporting checklist (Section~\ref{sec:discussion}), discuss threats to validity (Section~\ref{sec:threats}) and conclude in Section~\ref{sec:conclusion}.
+
 %% =====================================================================
 \section{Background and related work}\label{sec:related}
 %% =====================================================================
 
 \subsection{Flow exporters disagree on identical input}
 
-Vormayr et al.\ give the reference treatment of flow exporters \cite{vormayr2020}. They trace divergent output to unreported settings such as expiry timeouts, flow properties that lack a standard definition or are read differently, differing capabilities, and implementation errors. Their traffic has no attack labels, so they do not study detection. In a recent preprint, Rashed et al.\ ran three exporters on four MQTT datasets and found, without labels, that the tool changes the flow population and the structure of the feature space \cite{rashed2026}.
+Outside benchmarks, flow export is how operators monitor production networks. A probe aggregates packets into flows and sends them to a collector over a protocol such as IP Flow Information Export (IPFIX), and detection can run on these records alone: Hofstede et al.\ detect brute-force attacks on web applications from IPFIX data in the network of a large web hoster \cite{hofstede2017}. Vormayr et al.\ give the reference treatment of flow exporters \cite{vormayr2020}. They trace divergent output to unreported settings such as expiry timeouts, flow properties that lack a standard definition or are read differently, differing capabilities, and implementation errors. Their traffic has no attack labels, so they do not study detection. In a recent preprint, Rashed et al.\ ran three exporters on four MQTT datasets and found, without labels, that the tool changes the flow population and the structure of the feature space \cite{rashed2026}.
 
 With labels, Haddadi and Zincir-Heywood found on botnet traffic that the exporter affects classification \cite{haddadi2016}. In their technical report each exporter is scored on its own flows, labelled by trace, and the unidirectional exporters write about twice as many flows as the bidirectional ones. Janati Idrissi et al.\ vary the timeouts of NFStream, Zeek and Argus on public captures, \cicids{} and UNSW-NB15 among them, and report macro-F1 differences of up to \litnum{8.77} percentage points between the best and worst settings \cite{janatiidrissi2025}. Each setting is scored by five-fold cross-validation on its own flows, so the flows under test change with the configuration. The article does not say how the flows are labelled; in the released code, each version's flows are labelled from one source per dataset, attack-schedule rules or a published label table. Rassam and Alasaly train detectors across pairs of IoT datasets, and a random forest falls to chance balanced accuracy (\litnum{0.50} to \litnum{0.51}) on pairs produced with CICFlowMeter \cite{rassam2026}. Exporter and dataset change together in every pair, and they note that isolating the exporter would need the same captures re-extracted with several exporters. Alikhanov et al.\ vary packet sampling in front of one exporter on CSE-CIC-IDS2018 and score the sampled records against the flows of the complete traffic, counting a flow as detected when any, most or all of its records are correct \cite{alikhanov2022}. The exporter and its settings stay fixed.
 
@@ -146,7 +148,7 @@ We use the releases of these papers. Their designs share one step: a model is sc
 
 \subsection{Evaluation protocol and the unit of analysis}
 
-Arp et al.\ list ten pitfalls in learning-based security research, among them sampling bias, label inaccuracy and data snooping \cite{arp2022}, and Pendlebury et al.\ show how spatial and temporal bias inflate malware classification results \cite{pendlebury2019}. Near-perfect scores on \cicids{} are common \cite{maseer2021}, yet such detectors did not transfer to closely related traffic \cite{catillo2022}. The split matters as well. In preprints, Moczkodan and Ragab find that the split protocol affects reported performance more than the model architecture \cite{moczkodan2026}, and Roy and Minu that a random split of flows raises attack recall by up to \litnum{14} percent over a split that keeps each capture file whole \cite{roy2026}. Attack recall on \cicids{} also drops sharply when whole days are held out \cite{ghausi2026}. Youssef shows, in a preprint, that reordering one record multiset of \cicids{} under a fixed positional split gives held-out sets that share \litnum{32.5} percent of their records \cite{youssef2026}. Anser et al.\ argue that benchmark test sets often mirror the training distribution \cite{anser2025}. Apruzzese et al.\ propose cross-evaluation on a second labelled dataset \cite{apruzzese2022}; comparing two releases of one capture is a special case, in which the traffic is shared but the records are not.
+Arp et al.\ list ten pitfalls in learning-based security research, among them sampling bias, label inaccuracy and data snooping \cite{arp2022}, and Pendlebury et al.\ show how spatial and temporal bias inflate malware classification results \cite{pendlebury2019}. Near-perfect scores on \cicids{} are common \cite{maseer2021}, yet such detectors did not transfer to closely related traffic \cite{catillo2022}, and unsupervised detectors lost accuracy when moved between \cicids{} and CSE-CIC-IDS2018 \cite{verkerken2022}. The split matters as well. In preprints, Moczkodan and Ragab find that the split protocol affects reported performance more than the model architecture \cite{moczkodan2026}, and Roy and Minu that a random split of flows raises attack recall by up to \litnum{14} percent over a split that keeps each capture file whole \cite{roy2026}. Attack recall on \cicids{} also drops sharply when whole days are held out \cite{ghausi2026}. Youssef shows, in a preprint, that reordering one record multiset of \cicids{} under a fixed positional split gives held-out sets that share \litnum{32.5} percent of their records \cite{youssef2026}. Anser et al.\ argue that benchmark test sets often mirror the training distribution \cite{anser2025}. Apruzzese et al.\ propose cross-evaluation on a second labelled dataset \cite{apruzzese2022}; comparing two releases of one capture is a special case, in which the traffic is shared but the records are not.
 
 The unit of analysis has its own literature outside security. The wrong experimental unit inflates the effective sample size \cite{lazic2018}. Dependent observations can be bootstrapped by blocks \cite{kunsch1989} or by clusters \cite{field2007}, and precision and recall have been extended to anomalies that span a time range \cite{tatbul2018}. In intrusion detection, Miyamoto et al.\ merge packet-level decisions on CSE-CIC-IDS2018 into one decision per session \cite{miyamoto2023}, a unit chosen for detection rather than for invariance across exporters. A recent survey, also a preprint, notes that many detectors still treat each flow record as an independent sample, an assumption that attacks spread over many flows violate \cite{elmahdaouy2026}. Together these works suggest that when an exporter splits one attack conversation into several flows, a per-flow metric counts one event several times, by an amount that depends on the exporter.
 
@@ -159,7 +161,7 @@ Our claim of novelty is narrow. No study we found aligns the records of several 
 This paper extends our conference paper \cite{das2026iciset}, which found on two releases of \cicids{} that leakage between conversations inflates scores mainly for classes with few conversations. We reuse its conversation-preserving split. The question of invariance to the release, the alignment of ten releases, RQ1 to RQ5 and every number reported here are new.
 
 \begin{table*}[tp]
-\caption{What the closest studies hold fixed and measure. Entries refer to the parts of each work we read, between \docnum{10} and 31 October 2026, on 30 November 2026 for Alikhanov et al.\ and Miyamoto et al.\ (preprints in the versions listed), or on 7 December 2026 for the article and code of Janati Idrissi et al. ``report'': the technical report version. ``No'' means the text read shows no such step.}\label{tab:positioning}
+\caption{What the closest studies hold fixed and measure. Entries refer to the parts of each work we read, between \docnum{10} and 31 October 2026, on 30 November 2026 for Alikhanov et al.\ and Miyamoto et al.\ (preprints in the versions listed), or on 7 December 2026 for the article and code of Janati Idrissi et al. ``report'': the technical report version. ``No'' means the text read shows no such step}\label{tab:positioning}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|L|L|L|L|L|}
@@ -195,7 +197,7 @@ This work & Yes, ten releases & Yes, schedule ground truth & Yes, N-way & Yes, a
 
 \subsection{Setting}
 
-Let $P$ be a packet capture and let $E_1,\dots,E_m$ be the pipelines that produced $m$ published releases of it. Each pipeline prepares a copy of $P$, runs an exporter with some version and settings on it, and may filter the records afterwards (Table~\ref{tab:settings}). Release $j$ is the set of records $R_j = E_j(P)$. Let $C$ be a set of conversations: groups of packets exchanged between two endpoints on one protocol without a silence longer than $T$ seconds (Section~\ref{sec:key}). We require $C$ to be defined from the traffic, not from one release; in practice we define it from the pooled records of all releases. Every record $r \in R_j$ maps to exactly one conversation $\phi_j(r) \in C$, and $n_j(c) = |\{r \in R_j : \phi_j(r) = c\}|$ is the number of records release $j$ holds for conversation $c$. Each conversation carries one ground truth label $y(c)$ from the attack schedule, and every record inherits it, so the labels are the same for every release by construction.
+Let $P$ be a packet capture and let $E_1,\dots,E_m$ be the pipelines that produced $m$ published releases of it. Each pipeline prepares a copy of $P$, runs an exporter with some version and settings on it, and may filter the records afterwards (Section~\ref{sec:data}). Release $j$ is the set of records $R_j = E_j(P)$. Let $C$ be a set of conversations: groups of packets exchanged between two endpoints on one protocol without a silence longer than $T$ seconds (Section~\ref{sec:key}). We require $C$ to be defined from the traffic, not from one release; in practice we define it from the pooled records of all releases. Every record $r \in R_j$ maps to exactly one conversation $\phi_j(r) \in C$, and $n_j(c) = |\{r \in R_j : \phi_j(r) = c\}|$ is the number of records release $j$ holds for conversation $c$. Each conversation carries one ground truth label $y(c)$ from the attack schedule, and every record inherits it, so the labels are the same for every release by construction.
 
 \subsection{Why flow-level metrics change with the release}
 
@@ -233,7 +235,7 @@ The results test three consequences. First, a release that adds to every convers
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_same_packets.pdf}
+\includegraphics{fig_same_packets.pdf}
 \caption{One TCP conversation as written by NFS-2023-nTE and NFS-2023-TE, two releases of the same capture that differ only in an expiry rule. Ticks above the line are initiator packets, ticks below responder packets. The packet sequence is illustrative. The record boundaries follow the mechanism measured in Section~\ref{sec:rq3}: the TE rule ends a record on the FIN and writes the last ACK of the close as a second record. A detector that flags the first record and misses the second halves flow-level recall on this conversation, which counts as detected under both rules}\label{fig:samepackets}
 \end{figure*}
 
@@ -242,7 +244,7 @@ Evaluations of a detector on releases $j$ and $j'$ of one capture are \emph{comp
 \end{definition}
 
 \begin{definition}[Invariance within a margin]\label{def:invariance}
-Let evaluations on releases $j$ and $j'$ score the same conversations with the same labels under the same split. A metric $M$ computed at a given unit is \emph{$\varepsilon$-invariant to the release} on a benchmark, for a model family and a training budget, when $|\mathrm{E}[M_j] - \mathrm{E}[M_{j'}]| < \varepsilon$ for every pair of releases. The training budget is the set of training conversations and the tuning procedure, both the same for every release; how many records those conversations become is a property of the release (Table~\ref{tab:settings}). We use $\varepsilon = \setnum{0.01}$, \setnum{0.02} and \setnum{0.05}, the margins of the equivalence tests of Section~\ref{sec:rq4}.
+Let evaluations on releases $j$ and $j'$ score the same conversations with the same labels under the same split. A metric $M$ computed at a given unit is \emph{$\varepsilon$-invariant to the release} on a benchmark, for a model family and a training budget, when $|\mathrm{E}[M_j] - \mathrm{E}[M_{j'}]| < \varepsilon$ for every pair of releases. The training budget is the set of training conversations and the tuning procedure, both the same for every release; how many records those conversations become is a property of the release (Section~\ref{sec:data}). We use $\varepsilon = \setnum{0.01}$, \setnum{0.02} and \setnum{0.05}, the margins of the equivalence tests of Section~\ref{sec:rq4}.
 \end{definition}
 
 Comparability is a requirement of design. Without it, a difference between two scores mixes a change in the detector with a change in what is counted. Flow-level metrics on each release's own records fail it whenever the releases cut conversations differently (Eq.~\eqref{eq:flowrecall}); even on conversations that both releases contain, the records counted are different objects. Invariance is an empirical property, and its failure is no defect of the evaluation. Under comparable evaluations one release can still support better detection than another, through its features or through how much of each conversation reaches training. Such a difference is a property of the release, and a claim of improvement may rightly rest on it. RQ2 and RQ4 measure it, and RQ5 asks which published claims hold once the comparison is comparable. Comparability concerns what a score estimates, not what an operator sees: a release that writes more records per conversation raises more alerts for the same traffic, a real cost we return to in Section~\ref{sec:discussion}.
@@ -253,7 +255,13 @@ The field's default protocol is a random stratified split of records. Under it, 
 \begin{equation}\label{eq:leak}
 \lambda(n) \;=\; \frac{1 - q^{n} - (1-q)^{n}}{1 - (1-q)^{n}},
 \end{equation}
-which is $0$ for $n = 1$ and about $\SetLeakTwo$ for $n = 2$ with $q = \SetTestFrac$. The leakage of a random split is therefore a function of the release, through $n_j(c)$. A grouped split that assigns whole conversations to one side removes it, provided the grouping key belongs to the traffic and not to one release's records. Eq.~\eqref{eq:leak} is our derivation; Section~\ref{sec:rq1} reports the leakage measured.
+which is $0$ for $n = 1$ and about $\SetLeakTwo$ for $n = 2$ with $q = \SetTestFrac$. The leakage of a random split is therefore a function of the release, through $n_j(c)$. A grouped split that assigns whole conversations to one side removes it (Fig.~\ref{fig:split}), provided the grouping key belongs to the traffic and not to one release's records. Eq.~\eqref{eq:leak} is our derivation; Section~\ref{sec:rq1} reports the leakage measured.
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig_split.pdf}
+\caption{Why the split depends on the release. The release writes conversation $c$ as two records and $c'$ as one. (a) A random split of records can put the two records of $c$ on different sides, so a test record has a sibling in training, with the probability $\lambda(n)$ of Eq.~\eqref{eq:leak}; a conversation written as one record cannot leak. (b) A split by conversation keeps every record of a conversation on one side, whatever the release writes}\label{fig:split}
+\end{figure}
 
 \subsection{Hypotheses}
 
@@ -285,7 +293,7 @@ The instrument has five parts: one clock, one conversation key, one ground truth
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_instrument.pdf}
+\includegraphics{fig_instrument.pdf}
 \caption{The instrument. Each release is read as distributed. The five parts turn the releases of one benchmark into one frozen table per benchmark and day, and the three analyses read only that table. $T$ is the silence that ends a conversation (Section~\ref{sec:key})}\label{fig:instrument}
 \end{figure*}
 
@@ -295,9 +303,15 @@ For each release we compared the first and last record of known attacks with the
 
 \subsection{Conversation key}\label{sec:key}
 
-Records are blocked on the unordered pair of endpoints and the protocol, (address:port, address:port, protocol), with ports set to zero for protocols other than TCP and UDP. Only ICMP, TCP and UDP keep their protocol number; every other protocol forms one class. The reason is that Argus writes protocol names, and \NprotoUnresolved{} percent of the rows of the UNSW-NB15 ground truth file name a protocol that the system table cannot resolve to a number, while nProbe writes numbers. Inside a block, records are ordered by start time. A record that begins more than $T$ seconds after every earlier record of the block has ended opens a new conversation. Each record covers its start time plus its duration plus its release's clock resolution, so coarse clocks cannot create false gaps. The initiator is the source endpoint of the earliest record.
+Records are blocked on the unordered pair of endpoints and the protocol, (address:port, address:port, protocol), with ports set to zero for protocols other than TCP and UDP. Only ICMP, TCP and UDP keep their protocol number; every other protocol forms one class. The reason is that Argus writes protocol names, and \NprotoUnresolved{} percent of the rows of the UNSW-NB15 ground truth file name a protocol that the system table cannot resolve to a number, while nProbe writes numbers. Inside a block, records are ordered by start time. A record that begins more than $T$ seconds after every earlier record of the block has ended opens a new conversation (Fig.~\ref{fig:key}). Each record covers its start time plus its duration plus its release's clock resolution, so coarse clocks cannot create false gaps. The initiator is the source endpoint of the earliest record.
 
-The key is pooled: conversations are defined on the records of all arms together, so they belong to the traffic and not to one release. A per-arm definition would let the test populations differ between arms, which is the confound under study. Pooling also builds some agreement into RQ1. A silence that one arm alone would treat as the end of a conversation is bridged when a record of another arm spans it, so the conversation Jaccard index of RQ1 is higher than conversations defined per arm would give.
+The key is pooled: conversations are defined on the records of all arms together, so they belong to the traffic and not to one release. A per-arm definition would let the test populations differ between arms, which is the confound under study. Pooling also builds some agreement into RQ1. A silence that one arm alone would treat as the end of a conversation is bridged when a record of another arm spans it (release A in Fig.~\ref{fig:key}), so the conversation Jaccard index of RQ1 is higher than conversations defined per arm would give.
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig_conv_key.pdf}
+\caption{The conversation key on one block, the records of one endpoint pair and protocol from three releases. The records are illustrative. Each record covers its start time, its duration and its release's clock resolution (light part, shown for release C). Release A alone would end the conversation at its long silence, but a record of release B spans that silence, so the pooled key keeps one conversation. A silence longer than $T$ after the records of every release opens a second conversation}\label{fig:key}
+\end{figure}
 
 A reference that no release defines removes this dependence for one day. From the Wednesday packet capture (\MfivePcapPackets{} packets) we built conversations with the same rule, applied to packets, and matched them to that day's instrument conversations by key and overlapping time. Each of the \MfivePcapConv{} packet conversations falls inside exactly one instrument conversation, so the pooled key neither misses nor splits any. In the other direction, \MfivePcapOneToOne{} percent of the \MfivePcapInstConv{} instrument conversations hold exactly one packet conversation and \MfivePcapMerged{} percent hold two or more, as the bridging above would produce (we did not trace them one by one); \MfivePcapNoMatchN{} hold none. Every release has a record of at least \MfivePcapCoverMin{} percent of the packet conversations (the lowest is \MfivePcapCoverMinRelease{}), so the agreement on which conversations occurred does not depend on pooling. This coverage is counted through the matched instrument conversation, so it can be overstated where one instrument conversation holds several packet conversations. An instrument conversation starts a median of \MfivePcapOffset{} s before its first packet, as clocks that truncate to the second predict.
 
@@ -349,7 +363,7 @@ The protocol, with the estimand, the factors, the analysis and the decision rule
 
 \subsection{Reproducibility}
 
-Every number in this paper is produced by a script from the released data and reaches the text and tables through one generated file of macros; no number is typed by hand. Each script writes a manifest with SHA-256 hashes of its inputs and outputs, its parameters, and the code and package versions. Two complete runs of the pipeline from fresh clones read byte-identical inputs (\docnum{502} files). Their outputs differed only in recorded run times and in the values changed by two code fixes made between the runs: \docnum{286} of \docnum{287} number macros and \docnum{seven} of \docnum{eight} figure files were byte identical. We report the values of the second run. The third UNSW-NB15 release and the robustness analyses were added afterwards and run once, with manifests, on the frozen results. The code, the aggregate result tables and the manifests are public (\url{https://github.com/26sudipta/same-packets-different-scores}), and the version used for this paper is archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25089962}).
+Every number in this paper is produced by a script from the released data and reaches the text and tables through one generated file of macros; no number is typed by hand. Each script writes a manifest with SHA-256 hashes of its inputs and outputs, its parameters, and the code and package versions. Two complete runs of the pipeline from fresh clones read byte-identical inputs (\docnum{502} files). Their outputs differed only in recorded run times and in the values changed by two code fixes made between the runs: \docnum{286} of \docnum{287} number macros and \docnum{seven} of \docnum{eight} figure files were byte identical. We report the values of the second run. The third UNSW-NB15 release and the robustness analyses were added afterwards and run once, with manifests, on the frozen results. The code, the aggregate result tables and the manifests are public (\url{https://github.com/26sudipta/same-packets-different-scores}), and the version used for this paper is archived on Zenodo (\url{https://doi.org/10.5281/zenodo.23833797}).
 
 %% =====================================================================
 \section{Results}\label{sec:results}
@@ -357,24 +371,32 @@ Every number in this paper is produced by a script from the released data and re
 
 \subsection{RQ1: releases agree on conversations, not on flows}\label{sec:rq1}
 
-Table~\ref{tab:rq1-agreement} answers RQ1 for whole benchmarks. On \cicids{} the seven releases differ in flow count by a factor of \RQoneFlowRatio{}, but in conversation count by only \RQoneConvSpread{} percent. Over all \RQonePairs{} pairs of releases the conversation Jaccard index lies between \RQoneConvJaccardMin{} and \RQoneConvJaccardMax{}, and the flow Jaccard index between \RQoneFlowJaccardMin{} and \RQoneFlowJaccardMax{} (Fig.~\ref{fig:agreement}). WTMC-2021, CRiSIS-2022, LYCOS and NFS-2023-nTE also agree with one another on flows, at \RQoneFlowJaccardFourMin{} or more. CIC original, NFS-2023-TE and BCCC each cut the traffic in their own way. The releases see the same connections, but they disagree on how to cut them.
+Fig.~\ref{fig:rq1-ratio} answers RQ1 for whole benchmarks. On \cicids{} the seven releases differ in flow count by a factor of \RQoneFlowRatio{}, but in conversation count by only \RQoneConvSpread{} percent. Over all \RQonePairs{} pairs of releases the conversation Jaccard index lies between \RQoneConvJaccardMin{} and \RQoneConvJaccardMax{}, and the flow Jaccard index between \RQoneFlowJaccardMin{} and \RQoneFlowJaccardMax{} (Fig.~\ref{fig:agreement}). WTMC-2021, CRiSIS-2022, LYCOS and NFS-2023-nTE also agree with one another on flows, at \RQoneFlowJaccardFourMin{} or more. CIC original, NFS-2023-TE and BCCC each cut the traffic in their own way. The releases see the same connections, but they disagree on how to cut them.
 
-\input{../tables/rq1_agreement.tex}
+\begin{figure}[t]
+\centering
+\includegraphics{fig_rq1_ratio.pdf}
+\caption{Conversations agree, flows do not. Per benchmark and class group, all scored days pooled, flows (filled circles) beside conversations (open squares). (a) The largest count over the releases of the benchmark divided by the smallest, log scale; the value printed is the one for flows. (b) The range of the Jaccard index over every pair of releases. For flows, two records count as the same object when the instrument pairs them. Fig.~\ref{fig:agreement} gives every pair for all scored classes}\label{fig:rq1-ratio}
+\end{figure}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_agreement.pdf}
-\caption{Jaccard index of conversations (above the diagonal) and of flows (below the diagonal) for every pair of releases, scored days pooled. Two records count as the same flow when the instrument pairs them. (a) \cicids{}; (b) UNSW-NB15 as released, with the duplicate lines of the original kept}\label{fig:agreement}
+\includegraphics{fig_agreement.pdf}
+\caption{Jaccard index of conversations (above the diagonal) and of flows (below the diagonal) for every pair of releases, scored days pooled. Two records count as the same flow when the instrument pairs them. (a) \cicids{}; (b) UNSW-NB15 as released, with the duplicate lines of the original kept. A column carries the number of its release's row; the key under (b) names the releases of UNSW-NB15}\label{fig:agreement}
 \end{figure*}
 
-\paragraph{The disagreement depends on the class.} Table~\ref{tab:rq1-fpc} and Fig.~\ref{fig:fpc} use only conversations present in every arm, so each column describes the same traffic. PortScan stays at \RQonePortscanFpc{} flows per conversation in every release, since a probe has nothing to split. FTP-Patator is one record per conversation in \RQoneFtpOneArms{} releases and \RQoneFtpSplitRange{} records in CIC original, NFS-2023-TE and BCCC; SSH-Patator, the web attacks and Bot split the same way. DoS Hulk divides the releases differently again. Averaged over attack classes the way a macro-F1 averages, the same attack traffic carries \RQoneMacroBccc{} flows per conversation in BCCC and \RQoneMacroTe{} in NFS-2023-TE (Heartbleed included; the table also gives the mean without it).
+\paragraph{The disagreement depends on the class.} Figs.~\ref{fig:fpc-heat} and \ref{fig:fpc} use only conversations present in every arm, so each column describes the same traffic. PortScan stays at \RQonePortscanFpc{} flows per conversation in every release, since a probe has nothing to split. FTP-Patator is one record per conversation in \RQoneFtpOneArms{} releases and \RQoneFtpSplitRange{} records in CIC original, NFS-2023-TE and BCCC; SSH-Patator, the web attacks and Bot split the same way. DoS Hulk divides the releases differently again. Averaged over attack classes the way a macro-F1 averages, the same attack traffic carries \RQoneMacroBccc{} flows per conversation in BCCC and \RQoneMacroTe{} in NFS-2023-TE (Heartbleed included; Fig.~\ref{fig:fpc-heat} also gives the mean without it).
 
-\input{../tables/rq1_fpc_class.tex}
+\begin{figure}[t]
+\centering
+\includegraphics{fig_fpc_heatmap.pdf}
+\caption{Mean records per conversation for every \cicids{} class and release, all days pooled, on the conversations present in every arm, so each column describes the same traffic. In brackets: the number of such conversations. The macro mean is the unweighted mean over attack classes, the average a macro-F1 inherits; the last row leaves out Heartbleed, a single conversation, as the macro-F1 of the detection experiment does (Section~\ref{sec:protocol}). The colour scale stops at \setnum{2.5}}\label{fig:fpc-heat}
+\end{figure}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig1_flows_per_conversation.pdf}
-\caption{Records per conversation for six \cicids{} classes, on conversations present in every arm: the share of conversations written as one, two, three, or four or more records, with the mean at the bar end. Figs.~\ref{S-fig:fpc-cic} and \ref{S-fig:fpc-unsw} of Online Resource~\docnum{1} show every class of both benchmarks}\label{fig:fpc}
+\includegraphics{fig1_flows_per_conversation.pdf}
+\caption{Records per conversation for six \cicids{} classes, on conversations present in every arm: the share of conversations written as one, two, three, or four or more records, with the mean at the bar end; n is the number of conversations. Figs.~\ref{S-fig:fpc-cic} and \ref{S-fig:fpc-unsw} of Online Resource~\docnum{1} show every class of both benchmarks}\label{fig:fpc}
 \end{figure*}
 
 \paragraph{Mechanisms.} Two termination rules explain most of the pattern. First, the releases that double FTP-Patator, SSH-Patator, the web attacks and Bot write an extra record at the end of a TCP connection. In NFS-2023-TE, \RQoneTailFtpTe{} percent of the extra FTP-Patator records are short tails after the previous record's end, and in BCCC \RQoneTailBccc{} percent of the extra records in these classes are. This matches the CICFlowMeter fault that ends a flow at the first FIN \cite{engelen2021} and the FIN and RST based expiry of NFS-2023-TE \cite{pekar2024}. Second, the \NactiveTimeout{} second active timeout cuts long, sparse connections: \RQoneCutSlowloris{} percent of the extra slowloris records in WTMC-2021, CRiSIS-2022 and LYCOS are such cuts. BCCC has no active timeout (its longest record lasts \RQoneBcccLongest{} seconds), so it splits slowloris least. Every attack class except PortScan therefore changes its weight in a flow-level average according to which of the two rules a release applies.
@@ -428,13 +450,13 @@ Two settings change the verdict on \cicids{}. Under payload-aware labels, with e
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig3_exporter_vs_model.pdf}
+\includegraphics{fig3_exporter_vs_model.pdf}
 \caption{Release share minus model share of the variance in per-class F1 for the small classes eligible for H2 (grouped split, each arm's own population), with \setnum{95} percent cluster bootstrap intervals. Flow unit: the primary setting of H2. Conversation unit: each conversation scored once (RQ4). Right of zero, the release explains more than the model. (a) \cicids{}; (b) UNSW-NB15}\label{fig:h2}
 \end{figure*}
 
 \paragraph{Population part.} Scoring every release on the same conversations, the common population, barely changes the release share on \cicids{}. The own minus common difference is within \setnum{0.001} of zero for \RQtwoPopNearZero{} of the \RQtwoPopScored{} scored classes. Where it is clearly not zero, for PortScan and DoS Slowloris, it is negative, so the release share grows on the common population. On UNSW-NB15 it is close to zero for Fuzzers, Reconnaissance and Generic, but positive for the benign class (\RQtwoPopUnswBenign{}), where part of the release share comes from scoring different conversations. Restricting the test set to shared conversations fixes which conversations are scored, but not how many records each contributes, so the weights $w_j(c)$ of Eq.~\eqref{eq:flowrecall} still belong to the release. RQ4 fixes both.
 
-\paragraph{Model rankings.} On each arm's own population, Kendall's $W$ of the model ranking across the seven \cicids{} arms is \RQtwoWFlow{} at the flow unit and \RQtwoWConv{} at the conversation unit. These equal the values on the common population (Table~\ref{tab:rq4-h4}), because $W$ depends only on the rankings. The random forest or LightGBM ranks first and the multilayer perceptron last in \RQtwoMlpLastArms{} arm. On UNSW-NB15 $W$ lies between \RQtwoWUnswMin{} and \RQtwoWUnswMax{} over every split, unit and population. H4 is judged in Section~\ref{sec:rq4}.
+\paragraph{Model rankings.} On each arm's own population, Kendall's $W$ of the model ranking across the seven \cicids{} arms is \RQtwoWFlow{} at the flow unit and \RQtwoWConv{} at the conversation unit. These equal the values on the common population (Table~\ref{S-tab:rq4-h4} of Online Resource~\docnum{1}), because $W$ depends only on the rankings. The random forest or LightGBM ranks first and the multilayer perceptron last in \RQtwoMlpLastArms{} arm. On UNSW-NB15 $W$ lies between \RQtwoWUnswMin{} and \RQtwoWUnswMax{} over every split, unit and population. H4 is judged in Section~\ref{sec:rq4}.
 
 \paragraph{Where part of the release share comes from.} NFS-2023-TE scores between \RQtwoTeSmallMin{} and \RQtwoTeSmallMax{} F1 for SSH-Patator and Bot with every model. Without that arm the release share falls from \RQtwoSshArm{} to \RQtwoLoaoSshArm{} for SSH-Patator and from \RQtwoBotArm{} to \RQtwoLoaoBotArm{} for Bot, but H2 still holds (Table~\ref{tab:rev-robust}). RQ3 explains that arm's low scores.
 
@@ -454,7 +476,7 @@ NFS-2023-nTE and NFS-2023-TE come from the same tool and the same packets \cite{
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig4_rq3_te_vs_nte.pdf}
+\includegraphics{fig4_rq3_te_vs_nte.pdf}
 \caption{F1 of NFS-2023-nTE and NFS-2023-TE per attack class on the common population (grouped split, mean over three models and five seeds), largest flow-unit drop first. A ring and a dot that coincide mark a class the rule leaves unchanged. (a) Flow unit; (b) conversation unit}\label{fig:rq3}
 \end{figure*}
 
@@ -483,12 +505,6 @@ NFS-2023-nTE and NFS-2023-TE come from the same tool and the same packets \cite{
 \subsection{RQ5: which published claims survive}\label{sec:rq5}
 
 \input{../sections/rq5.tex}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig6_rq5_claims.pdf}
-\caption{Every RQ5 contrast that could be rebuilt per flow: the gap as published, our per-flow rebuild, and the gap at the conversation unit on conversations present in both releases, the last two with \setnum{95} percent paired cluster bootstrap intervals; verdicts at the right. A gap is the refined or corrected release minus the release it was compared with (R1 to R4), or the first-named minus the second-named release (R5), in the claim's own metric. R4 uses NF-UNSW-NB15-v3 in place of NF-UNSW-NB15-v2}\label{fig:rq5}
-\end{figure*}
 
 %% =====================================================================
 \section{Discussion}\label{sec:discussion}
@@ -526,8 +542,8 @@ We thank the authors of every release used here for making their data public.
 \item \textbf{Competing interests.} The authors declare no competing interests.
 \item \textbf{Ethics approval and consent.} Not applicable; the study uses only public datasets of synthetic and testbed traffic.
 \item \textbf{Data availability.} All releases analysed are public from their authors: \cicids{} \cite{sharafaldin2018}, WTMC-2021 \cite{engelen2021}, CRiSIS-2022 \cite{lanvin2023}, LYCOS-IDS2017 \cite{rosay2021}, NFS-2023 \cite{pekar2024}, BCCC-CIC-IDS2017 \cite{shafi2024}, UNSW-NB15 \cite{moustafa2015}, NF-UNSW-NB15-v3 \cite{luay2026} and CIC-UNSW-NB15 \cite{mohammadian2024}. The record-level instrument tables are derived from these releases and are not redistributed, in line with their licences; the scripts rebuild them from the public files, and the aggregate result files and manifests are in the code repository.
-\item \textbf{Code availability.} \url{https://github.com/26sudipta/same-packets-different-scores}, public, with the version used for this paper archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25089962}). The alignment step is also packaged as a command line tool, \texttt{flowalign.py}, with a synthetic three-release test case and a check of every input file against the checksums of the frozen run.
-\item \textbf{Supplementary material.} Variance shares per class, the classes with a large residual, the models and hyperparameters, per-class F1, the conversation counts at every gap and a worked release card are in Online Resource~\docnum{1} (\texttt{supplement.pdf}). The graphical abstract is a separate file (\texttt{graphical\_abstract.pdf}).
+\item \textbf{Code availability.} \url{https://github.com/26sudipta/same-packets-different-scores}, public, with the version used for this paper archived on Zenodo (\url{https://doi.org/10.5281/zenodo.23833797}). The alignment step is also packaged as a command line tool, \texttt{flowalign.py}, with a synthetic three-release test case and a check of every input file against the checksums of the frozen run. We drew the figures with matplotlib and TikZ; the scripts are in the same repository.
+\item \textbf{Supplementary material.} Variance shares per class, the classes with a large residual, the models and hyperparameters, per-class F1, the conversation counts at every gap and a worked release card are in Online Resource~\docnum{1} (\texttt{ESM\_\docnum{1}.pdf}). The graphical abstract is a separate file (\texttt{graphical\_abstract.pdf}).
 \item \textbf{Author contributions.} Sudipta Das: conceptualization, methodology, software, formal analysis, writing (original draft). Nayan Nath: validation, investigation, writing (review and editing). Md.\ Badiuzzaman Biplob: supervision, writing (review and editing). All authors read and approved the final manuscript.
 \end{itemize}
 

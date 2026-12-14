@@ -17,8 +17,8 @@ authors:
     affiliation: "International Islamic University Chittagong"
     orcid: "https://orcid.org/0009-0007-2980-0393"
 repository-code: "https://github.com/26sudipta/same-packets-different-scores"
-version: 1.2.0
-doi: 10.5281/zenodo.25089962
+version: 1.2.1
+doi: 10.5281/zenodo.23833797
 license: MIT
 keywords:
   - intrusion detection

@@ -15,6 +15,25 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "springer" / "submission"
 OUT = ROOT / "svjour3"
 JOURNAL = "International Journal of Information Security"
+COLUMN_PT = 84 / 25.4 * 72   # one svjour3 column; one-column figures are drawn at this width
+
+
+def wider_than_column(name):
+    """True when the figure PDF in SRC is wider than one column (MediaBox, in pt)."""
+    box = re.search(rb"/MediaBox\s*\[\s*0 0 ([\d.]+)", (SRC / name).read_bytes())
+    assert box, f"no readable MediaBox in {name}"
+    return float(box.group(1)) > COLUMN_PT + 1
+
+
+def span_wide_figures(t):
+    """A single-column figure of the source drawn at text width spans both columns here."""
+    def fix(m):
+        name = re.search(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]*)\}", m.group(0)).group(1)
+        if not wider_than_column(name):
+            return m.group(0)
+        return (m.group(0).replace("\\begin{figure}", "\\begin{figure*}", 1)
+                .replace("\\end{figure}", "\\end{figure*}"))
+    return re.sub(r"\\begin\{figure\}.*?\\end\{figure\}", fix, t, flags=re.S)
 
 
 def one(pattern, text, flags=re.S):
@@ -52,6 +71,7 @@ def main():
     n = t.count("\\begin{table}[t]")
     t = t.replace("\\begin{table}[t]", "\\begin{table*}[t]").replace("\\end{table}", "\\end{table*}")
     assert t.count("\\begin{table*}") == t.count("\\end{table*}") and n > 0, n
+    t = span_wide_figures(t)
     # landscape tables take a whole page across both columns
     t = t.replace("\\begin{sidewaystable}", "\\begin{sidewaystable*}").replace("\\end{sidewaystable}", "\\end{sidewaystable*}")
     # title block: from \title to \maketitle

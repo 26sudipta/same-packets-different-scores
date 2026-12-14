@@ -1,8 +1,8 @@
 % Graphical abstract of the manuscript: published releases, the instrument, what follows.
-% Standalone TikZ document, 20 cm by about 8.4 cm (a 2.4 to 1 landscape banner). Adapted from
+% Standalone TikZ document, 11.9 cm wide, the JNSM text width (Springer artwork rules for a
+% small-sized journal: 119 mm wide, lettering 8 to 12 pt). Adapted from
 % 03_Code/tikz/fig_instrument.tex (same palette, same panel style, the same five parts of the
-% instrument). Lettering is 10 pt or larger at 100 percent, so it stays readable when printed at
-% the page width of an A4 sheet or smaller than that by up to a fifth.
+% instrument). Lettering is 9 pt (panels) and 10 pt (headings, bottom strip) at 100 percent.
 % Build:   cd 05_Paper && bash build.sh --graphical-only
 %          (writes 05_Paper/figures/graphical_abstract.pdf and eps/graphical_abstract.eps; build.sh
 %          reads the release counts \NCic and \NUnsw from the arm lists in
@@ -11,7 +11,7 @@
 %          where the counts show as ?? so that a missing count is visible and not guessed.
 % No measured value appears. The statements on the right repeat the findings of the manuscript in
 % words (abstract, Sections 6.1 to 6.5); a change there is a change here.
-\documentclass[tikz,border=0.5pt,12pt]{standalone}
+\documentclass[tikz,border=0.5pt,10pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{helvet}                       % sans serif lettering, as the Springer artwork rules ask
 \renewcommand{\familydefault}{\sfdefault}
@@ -20,15 +20,15 @@
 \ifdefined\NUnsw\else\def\NUnsw{??}\fi
 
 % ---------- Geometry, cm ----------
-\def\FW{20.0}      % banner width
-\def\PW{6.2}       % panel width
-\def\PG{0.7}       % gap between panels (the arrows sit in it)
-\def\HH{0.95}      % heading height
-\def\IS{0.18}      % inner sep
+\def\FW{11.8}      % banner width; with the frame lines and the border, 119 mm
+\def\PG{0.35}      % gap between panels (the arrows sit in it)
+\pgfmathsetmacro\PW{(\FW-2*\PG)/3}   % panel width
+\def\HH{0.75}      % heading height
+\def\IS{0.15}      % inner sep
 \pgfmathsetmacro\TW{\PW-2*\IS}
 \pgfmathsetmacro\XB{\PW+\PG}
 \pgfmathsetmacro\XC{2*(\PW+\PG)}
-\def\RH{0.6}       % row pitch of the bars in panel 1
+\def\RH{0.5}       % row pitch of the bars in panel 1
 \def\TOP{-\HH-0.1} % top of the panel bodies
 
 % ---------- Colours: the paper's palette, as in fig_instrument.tex ----------
@@ -40,15 +40,15 @@
 \tikzset{
   head/.style={draw=#1!80!black, fill=#1!22, line width=0.6pt, rounded corners=2pt,
                minimum width=\PW cm, minimum height=\HH cm, align=center,
-               font=\large\bfseries, inner sep=\IS cm, text=black},
+               font=\normalsize\bfseries, inner sep=0.08cm, text=black},
   % Each body is a text node pinned to the top left corner of its panel, and the three frames are
   % drawn afterwards, on the background layer, down to the lowest text. (Text inside a node with a
   % minimum height is centred vertically, which let it slide onto the bars and the bottom strip.)
   frame/.style={draw=#1!80!black, fill=#1!6, line width=0.6pt, rounded corners=2pt},
   body/.style={align=flush left, anchor=north west, text width=\TW cm, font=\small,
                inner sep=0pt},
-  flow/.style={-{Stealth[length=3mm,width=2.4mm]}, line width=1.1pt, draw=black!65},
-  rec/.style={draw=#1!80!black, fill=#1!35, line width=0.5pt, minimum height=0.36cm, inner sep=0pt},
+  flow/.style={-{Stealth[length=1.8mm,width=1.6mm]}, line width=0.8pt, draw=black!65},
+  rec/.style={draw=#1!80!black, fill=#1!35, line width=0.5pt, minimum height=0.3cm, inner sep=0pt},
 }
 
 \begin{document}
@@ -65,15 +65,15 @@
    cut into flows by each release's own exporter, settings, filters and labels.};
 % one conversation, three rows: the conversation, a release that writes one record, a release that
 % writes two (illustrative, not measured; the manuscript's one-conversation figure, fig_same_packets, draws the packets)
-\def\RX{2.75}    % left edge of the bars
-\def\RW{3.2}     % bar width
-\path (b1.south) ++(0, -0.55) coordinate (r0) ++(0, -\RH) coordinate (r1) ++(0, -\RH) coordinate (r2);
+\def\RX{2.05}    % left edge of the bars
+\pgfmathsetmacro\RW{\PW-\RX-\IS}     % bar width
+\path (b1.south) ++(0, -0.45) coordinate (r0) ++(0, -\RH) coordinate (r1) ++(0, -\RH) coordinate (r2);
 \foreach \r/\lab in {r0/Conversation, r1/Release A, r2/Release B}
   \node[anchor=east, font=\small, inner sep=0pt] at (\RX-0.1, 0 |- \r) {\lab};
 \node[rec=cIn, anchor=west, minimum width=\RW cm] (bar0) at (\RX, 0 |- r0) {};
 \node[rec=cA,  anchor=west, minimum width=\RW cm]         at (\RX, 0 |- r1) {};
-\node[rec=cA,  anchor=west, minimum width=1.95cm]          at (\RX, 0 |- r2) {};
-\node[rec=cB,  anchor=west, minimum width=1.15cm] (bar2)  at (\RX+2.05, 0 |- r2) {};
+\node[rec=cA,  anchor=west, minimum width=0.6*\RW cm]     at (\RX, 0 |- r2) {};
+\node[rec=cB,  anchor=west, minimum width=0.4*\RW cm-0.06cm] (bar2) at (\RX+0.6*\RW+0.06, 0 |- r2) {};
 
 % ===== Panel 2: the five parts of the instrument =====
 \node[body] (b2) at (\XB+\IS, \TOP-\IS)

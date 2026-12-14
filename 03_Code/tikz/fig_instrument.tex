@@ -1,5 +1,5 @@
-% Fig. 2 of the manuscript, "The instrument": the two inputs, the five parts, the frozen table and
-% the three analyses that read it. Standalone TikZ document, 17.4 cm wide (Springer full width).
+% Fig. 3 of the manuscript, "The instrument": the two inputs, the five parts, the frozen table and
+% the three analyses that read it. Standalone TikZ document, 11.9 cm wide (the JNSM text block).
 % Build:   .venv/bin/python 03_Code/fig_schematics.py   (writes 05_Paper/figures/fig_instrument.pdf
 %          and eps/fig_instrument.eps; passes the release counts \NCic and \NUnsw, read from the
 %          arm lists in 03_Code/fig_flows_per_conv.py, so no count is typed here)
@@ -15,16 +15,22 @@
 \ifdefined\NUnsw\else\def\NUnsw{??}\fi
 
 % ---------- Geometry, cm ----------
-\def\FW{17.4}    % figure width
-\def\InW{4.4}    % input column width
-\def\BX{5.0}     % left edge of the instrument band
-\def\PX{5.2}     % left edge of the part boxes (band padding 0.2 on each side)
-\def\PW{12.0}    % part box width
-\def\PH{0.9}    % part box height
-\def\G{0.4}      % gap between the three analysis boxes
+% 11.9 cm: the text block JNSM prints on (337 pt), so the 8 and 9 pt lettering prints at size.
+% The two inputs sit above the instrument; the ground truth reaches part 3 down a lane on the right.
+\def\FW{11.8}    % figure width (plus border and line widths: 337 pt)
+\def\IG{0.3}     % gap between the two input boxes
+\def\PX{0.2}     % left edge of the part boxes (band padding)
+\def\LANE{0.55}  % lane right of the part boxes for the ground truth arrow
+\def\PH{0.9}     % part box height
+\def\G{0.2}      % gap between the three analysis boxes
 \def\IS{0.13}    % inner sep
-\def\midW{6.6}     % middle analysis box, wide enough for its heading
-\pgfmathsetmacro\sideW{(\FW-\midW-2*\G)/2}
+\def\NameW{3.35} % part name column
+\pgfmathsetmacro\InW{(\FW-\IG)/2}
+\pgfmathsetmacro\PW{\FW-\PX-\LANE}
+\pgfmathsetmacro\BodyW{\PW-2*\IS-\NameW-0.25}
+\def\aW{3.75}    % analysis boxes: agreement, detection, claims
+\def\bW{4.25}
+\pgfmathsetmacro\cW{\FW-\aW-\bW-2*\G}
 
 \pgfmathsetmacro\inTW{\InW-2*\IS}
 \pgfmathsetmacro\fullTW{\FW-2*\IS}
@@ -46,29 +52,40 @@
 }
 \newcommand{\hd}[1]{{\small\bfseries #1}\\[1pt]}
 % analysis card: top aligned at one height, so the three headings line up
-\newcommand{\card}[2]{\parbox[t][1.78cm][t]{\linewidth}{\raggedright\hd{#1}#2}}
+\newcommand{\card}[2]{\parbox[t][2.2cm][t]{\linewidth}{\raggedright\hd{#1}#2}}
 % one part: number and name on the left, what it does on the right
 \newcommand{\partrow}[3]{%
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}@{\hspace{0.3cm}}%
-                     >{\raggedright\arraybackslash}p{8.2cm}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{\NameW cm}@{\hspace{0.25cm}}%
+                     >{\raggedright\arraybackslash}p{\BodyW cm}@{}}
     {\small\bfseries #1\enspace #2} & #3
   \end{tabular}}
 
 \begin{document}
 \begin{tikzpicture}
 
+% ===== Inputs, side by side above the instrument =====
+\node[inbox, anchor=north west] (rel) at (0, 0)
+  {\hd{Published releases}\NCic{} releases of CICIDS2017 and \NUnsw{} of UNSW-NB15, records as
+   distributed, each with its own features and labels};
+\node[inbox, anchor=north east] (gt) at (\FW, 0)
+  {\hd{Ground truth sources}CICIDS2017 attack schedule (LYCOS labelling script); UNSW-NB15
+   ground truth file};
+% the band starts under the taller of the two inputs
+\path let \p1 = (rel.south), \p2 = (gt.south), \n1 = {min(\y1,\y2)} in
+  coordinate (bandtop) at (0, \n1 - 0.45cm);
+
 % ===== The five parts, top to bottom; each placed from the bottom of the one above =====
 \def\VG{0.22}    % vertical gap between parts
 \foreach \k/\name/\body in {
     1/One clock/{UTC for every release, with its offset\newline and clock resolution},
-    2/Conversation key/{endpoint pair and protocol; a silence longer than \textit{T}\newline
+    2/Conversation key/{endpoint pair and protocol; a silence longer than \textit{T}
        opens a new conversation; defined on the pooled records},
     3/One ground truth/{one label per conversation;\newline every record inherits it},
-    4/N-way alignment/{records per conversation in each release;\newline pairing and
+    4/N-way alignment/{records per conversation in each release; pairing and
        cardinality for every pair of releases},
-    5/Splits/{conversation grouped, the same in every release;\newline random flow split for
+    5/Splits/{conversation grouped, the same in every release; random flow split for
        leakage}} {
-  \ifnum\k=1 \coordinate (top) at (\PX, 0);
+  \ifnum\k=1 \coordinate (top) at ($(\PX, 0 |- bandtop)+(0,-0.5)$);
   \else \pgfmathtruncatemacro\prev{\k-1}\coordinate (top) at ($(p\prev.south west)+(0,-\VG)$);
   \fi
   \node[box=cA, anchor=north west, minimum width=\PW cm, minimum height=\PH cm,
@@ -77,21 +94,18 @@
 \foreach \a/\b in {1/2, 2/3, 3/4, 4/5}
   \draw[flow] ($(p\a.south west)+(0.45,0)$) -- ($(p\b.north west)+(0.45,0)$);
 
-% ===== Inputs, left of the part that reads them =====
-\node[inbox, anchor=north east] (rel) at (\InW, 0.45)
-  {\hd{Published releases}\NCic{} releases of CICIDS2017\\ and \NUnsw{} of UNSW-NB15, records\\ as distributed, each with its own\\ features and labels};
-\node[inbox, anchor=east] (gt) at (\InW, 0 |- p3.center)
-  {\hd{Ground truth sources}CICIDS2017 attack schedule\\ (LYCOS labelling script);\\ UNSW-NB15 ground truth file};
-\draw[flow] (rel.east |- p1.west) -- (p1.west);
-\draw[flow] (gt.east) -- (p3.west);
+% the releases go to part 1; the ground truth down the lane to part 3
+\draw[flow] (rel.south) -- (rel.south |- p1.north);
+\coordinate (lane) at ($(p3.east)+(\LANE/2,0)$);
+\draw[flow] (gt.south -| lane) -- (lane) -- (p3.east);
 
 % ===== Instrument band (drawn behind), then the frozen table it writes =====
 \begin{scope}[on background layer]
   \node[fill=cA!5, draw=cA!45, line width=0.5pt, rounded corners=4pt, inner sep=0pt,
-        fit={(\BX, 0.45) (\FW, 0 |- p5.south)}, yshift=-0.08cm, minimum height=0pt] (band) {};
+        fit={(0, 0 |- bandtop) (\FW, 0 |- p5.south)}, yshift=-0.08cm, minimum height=0pt] (band) {};
 \end{scope}
 \node[anchor=north west, font=\small\bfseries, text=cA!75!black, inner sep=0pt]
-  at (\PX, 0.36) {Instrument};
+  at ($(\PX, 0 |- bandtop)+(0,-0.09)$) {Instrument};
 
 \node[box=cB, anchor=north, text width=\fullTW cm, align=flush center] (ft)
   at ($(\FW/2, 0 |- p5.south)+(0,-0.6)$)
@@ -103,12 +117,12 @@
 \coordinate (bus) at ($(ft.south)+(0,-0.25)$);
 \coordinate (arow) at ($(bus)+(0,-0.28)$);
 \foreach \n/\x/\w/\t/\d in {
-    a1/0/\sideW/Agreement (RQ1)/{conversation and flow Jaccard,\\ records per conversation,\\
-       Krippendorff's alpha of the\\ releases' own labels},
-    a2/{\sideW+\G}/\midW/Detection experiment (RQ2 to RQ4)/{models trained per release;
+    a1/0/\aW/Agreement (RQ1)/{conversation and flow Jaccard, records per conversation,
+       Krippendorff's alpha of the releases' own labels},
+    a2/{\aW+\G}/\bW/Detection experiment (RQ2 to RQ4)/{models trained per release;
        scored per flow and per conversation on the same test conversations},
-    a3/{\sideW+\midW+2*\G}/\sideW/Published claims (RQ5)/{each claim rebuilt per flow, then\\
-       compared on shared conversations\\ with one ground truth}}
+    a3/{\aW+\bW+2*\G}/\cW/Published claims (RQ5)/{each claim rebuilt per flow, then
+       compared on shared conversations with one ground truth}}
   \node[box=cC, anchor=north west, text width={\w cm-2*\IS cm}] (\n)
     at ({\x},0 |- arow) {\card{\t}{\d}};
 \draw[bus] (ft.south) -- (bus);

@@ -89,18 +89,13 @@ set +e
 lint=$?
 "$PY" lint_numbers.py springer/supplement.tex > build_lint_supplement.log
 lint_s=$?
-# Computers & Security version (the one to submit, decision of 2 December 2026)
-"$PY" lint_numbers.py cose/manuscript.tex > build_lint_cose.log
-lint_c=$?
-"$PY" lint_numbers.py cose/supplement.tex > build_lint_cose_supplement.log
-lint_cs=$?
+# The Computers & Security copy (05_Paper/cose) is no longer built: the venue is JNSM since
+# 8 December 2026, and the C&S copy shares tables that this version has since replaced.
 set -e
 tail -n 1 build_lint.log
 tail -n 1 build_lint_supplement.log
-tail -n 1 build_lint_cose.log
-tail -n 1 build_lint_cose_supplement.log
-if [ "$lint" -ne 0 ] || [ "$lint_s" -ne 0 ] || [ "$lint_c" -ne 0 ] || [ "$lint_cs" -ne 0 ]; then
-  cat build_lint.log build_lint_supplement.log build_lint_cose.log build_lint_cose_supplement.log
+if [ "$lint" -ne 0 ] || [ "$lint_s" -ne 0 ]; then
+  cat build_lint.log build_lint_supplement.log
   echo "FAIL: typed numbers or VERIFYNUM markers left"
   exit 1
 fi
@@ -135,19 +130,14 @@ compile springer/submission
 "$PY" overleaf_package.py   # Overleaf copy: cross-document references written as numbers
 "$PY" port_svjour3.py
 compile svjour3
-compile cose
-if command -v texcount >/dev/null 2>&1; then
-  # C&S limit: 12,000 words with abstract and references; texcount omits the bibliography
-  echo "cose words (texcount, text+headers+captions, references not counted): $(cd cose && texcount -merge -sum -q -1 manuscript.tex 2>/dev/null)"
-fi
-for d in springer/submission svjour3 cose; do
+for d in springer/submission svjour3; do
   echo "overfull boxes in $d: manuscript $(grep -c '^Overfull' "$d/manuscript.log" || true), supplement $(grep -c '^Overfull' "$d/supplement.log" || true)"
 done
 
 build_graphical
 
-pending=$( (grep -h -v '^[[:space:]]*%' springer/manuscript.tex springer/supplement.tex sections/*.tex cose/manuscript.tex cose/supplement.tex cose/sections/*.tex | grep -o '\\pending{' || true) | wc -l)
-tocheck=$( (grep -h -v '^[[:space:]]*%' springer/manuscript.tex springer/supplement.tex sections/*.tex cose/manuscript.tex cose/supplement.tex cose/sections/*.tex | grep -o '\\tocheck{' || true) | wc -l)
-verify=$( (grep -h -v '^[[:space:]]*%' springer/manuscript.tex springer/supplement.tex sections/*.tex cose/manuscript.tex cose/supplement.tex cose/sections/*.tex | grep -o '\\VERIFYNUM{' || true) | wc -l)
+pending=$( (grep -h -v '^[[:space:]]*%' springer/manuscript.tex springer/supplement.tex sections/*.tex | grep -o '\\pending{' || true) | wc -l)
+tocheck=$( (grep -h -v '^[[:space:]]*%' springer/manuscript.tex springer/supplement.tex sections/*.tex | grep -o '\\tocheck{' || true) | wc -l)
+verify=$( (grep -h -v '^[[:space:]]*%' springer/manuscript.tex springer/supplement.tex sections/*.tex | grep -o '\\VERIFYNUM{' || true) | wc -l)
 echo "VERIFYNUM markers: $verify"
 echo "draft markers: $pending pending, $tocheck tocheck (zero required at Gate 10)"

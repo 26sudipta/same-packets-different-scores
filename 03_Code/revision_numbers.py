@@ -82,7 +82,7 @@ two that score the same pair of releases on the same conversations (R3 Exp\_RD a
 with Exp\_RPD against Exp\_RP, and R5 Thursday NFS-2023-nTE against NFS-2023-TE with its mirror);
 a merged pair takes the verdict of its directional claim. Not decidable: not estimable or zero by
 construction. Pre-reg.\ survives: the same comparisons judged by the rules of
-Section~\ref{sec:claims}.}\label{tab:rq5-posthoc}
+Section~\ref{sec:claims}}\label{tab:rq5-posthoc}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
@@ -487,7 +487,7 @@ def summary_table(M, write, word):
          f"Jaccard index over conversations {v('RQoneConvJaccardMin')} to {v('RQoneConvJaccardMax')}, "
          f"over flows {v('RQoneFlowJaccardMin')} to {v('RQoneFlowJaccardMax')} on \\cicids{{}}; leakage "
          f"of the default split differs by a factor of more than {v('RQoneLeakFactor')} "
-         f"(Tables~\\ref{{tab:rq1-agreement}} and \\ref{{tab:rq1-fpc}})",
+         f"(Figs.~\\ref{{fig:rq1-ratio}} and~\\ref{{fig:fpc-heat}})",
          rq1_checks),
         ("RQ2\\newline population or detector",
          "The release explains more of the variance in per-class F1 than the model for most small "
@@ -511,15 +511,15 @@ def summary_table(M, write, word):
          "Scoring each conversation once removes most of the release share but does not make F1 "
          "invariant; whether it makes model rankings more consistent is undecided",
          f"The release share falls for {of('RQfourShareFallsCic', 'RQfourShareOfCic')} \\cicids{{}} "
-         f"classes; H4 undecided (Table~\\ref{{tab:rq4-h4}})",
+         f"classes; H4 undecided (Fig.~\\ref{{fig:rq4-settings}})",
          f"H4 changes under {of('RQfourSensChangedHfour', 'RQfourSensVariants')} sensitivity variants "
-         f"(Table~\\ref{{tab:rq4-sens}}). The \\cicids{{}} residual has one traced cause; the UNSW-NB15 "
+         f"(Fig.~\\ref{{fig:rq4-settings}}). The \\cicids{{}} residual has one traced cause; the UNSW-NB15 "
          f"residual, mostly CIC-UNSW-NB15, is not explained"),
         ("RQ5\\newline consequence",
          "Most decided published contrasts survive scoring on the same conversations, often much "
          "smaller; fewer than half keep half their published size",
          f"{of('RQfiveSurvive', 'RevFiveDecided')} survive and {v('RQfiveReverse')} reverse "
-         f"(Table~\\ref{{tab:rq5}}, Fig.~\\ref{{fig:rq5}})",
+         f"(Fig.~\\ref{{fig:rq5}})",
          f"Under rules added after review, {of('WtwoSurvive', 'WtwoDecided')} survive, against "
          f"{v('RefFivePreSame')} of the same under the pre-registered rules "
          f"(Table~\\ref{{tab:rq5-posthoc}}); full-prevalence weights change {v('WthreeHtChanged')} "

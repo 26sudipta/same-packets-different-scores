@@ -1,13 +1,15 @@
 """
 One style for every figure of the paper, after Springer's artwork guidelines (IJIS submission
 guidelines, read 30 October 2026): sans serif lettering (Helvetica or Arial), 8 to 12 pt at final
-size with little variance, lines at least 0.3 pt, figures 84 mm (one column) or 174 mm (both
-columns) wide, fonts embedded, no titles or captions inside a figure, parts labelled (a), (b), ...
-and information that survives a black-and-white print (marker shapes, not colour alone).
+size with little variance, lines at least 0.3 pt, fonts embedded, no titles or captions inside a
+figure, parts labelled (a), (b), ... and information that survives a black-and-white print
+(marker shapes, not colour alone).
 
-Figures are drawn at their final width, so the svjour3 two-column build places them at 100
-percent. Each figure is written as PDF (for pdflatex) and as EPS (the format the guidelines
-prefer for vector art) under 05_Paper/figures/eps/.
+Figures are drawn at their final width and included at 100 percent, so 8 pt stays 8 pt in print.
+Full-width figures of the paper are TEXT wide, the text block JNSM prints on; narrow ones are
+COLUMN wide; the figures of the Online Resource, which is published as supplied, are SUPP wide.
+Each figure is written as PDF (for pdflatex) and as EPS (the format the guidelines prefer for
+vector art) under 05_Paper/figures/eps/.
 """
 import os
 from pathlib import Path
@@ -19,8 +21,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # no timestamp in PDF or EPS: reruns are identical
 
 MM = 1 / 25.4
-FULL = 174 * MM   # inches, both columns
-COLUMN = 84 * MM  # inches, one column
+# JNSM text block: 337 pt (119 mm), measured with pdftotext on Hofstede 2017 and Moreno 2026
+TEXT = 119 * MM
+COLUMN = 84 * MM          # inches, narrow figures
+SUPP = 372 / 72.27        # inches, the sn-jnl text width of the Online Resource (131 mm)
 
 SIZE = 9          # pt, lettering at final size
 SMALL = 8         # pt, dense tick labels and point labels only

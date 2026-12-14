@@ -61,17 +61,17 @@ Table~\ref{tab:tsweep} gives the number of conversations per class at every valu
 
 \section{Records per conversation for every class}\label{app:fpc}
 
-Figs.~\ref{fig:fpc-cic} and \ref{fig:fpc-unsw} extend Fig.~\ref{fig:fpc} of the paper to every class of both benchmarks. They count the conversations present in every arm, all days pooled, so the bars of one class describe the same traffic. For \cicids{} the means at the bar ends are those of Table~\ref{tab:rq1-fpc}. For UNSW-NB15 each class is drawn twice, with the duplicate lines of the original kept, as released, and dropped. Only the original changes between the two panels of a class, and Generic changes most.
+Figs.~\ref{fig:fpc-cic} and \ref{fig:fpc-unsw} extend Fig.~\ref{fig:fpc} of the paper to every class of both benchmarks. They count the conversations present in every arm, all days pooled, so the bars of one class describe the same traffic. For \cicids{} the means at the bar ends are those of Fig.~\ref{fig:fpc-heat} of the paper. For UNSW-NB15 each class is drawn twice, with the duplicate lines of the original kept, as released, and dropped. Only the original changes between the two panels of a class, and Generic changes most.
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{figA_flows_per_conversation_cic.pdf}
+\includegraphics{figA_flows_per_conversation_cic.pdf}
 \caption{Records per conversation for every \cicids{} class, on the conversations present in every arm, all days pooled. Each bar shows the share of conversations written as one, two, three, or four or more records; the number at the bar end is the mean and n the number of conversations. Fig.~\ref{fig:fpc} of the paper shows six of these classes}\label{fig:fpc-cic}
 \end{figure}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{figA_flows_per_conversation_unsw.pdf}
+\includegraphics{figA_flows_per_conversation_unsw.pdf}
 \caption{Records per conversation for every UNSW-NB15 class, on the conversations present in every arm, all days pooled, with the duplicate lines of UNSW-NB15 original kept (as released, left) and dropped (right). Bars and numbers as in Fig.~\ref{fig:fpc-cic}. Both panels of a class count the same conversations, so n is given once}\label{fig:fpc-unsw}
 \end{figure}
 
@@ -80,7 +80,7 @@ Figs.~\ref{fig:fpc-cic} and \ref{fig:fpc-unsw} extend Fig.~\ref{fig:fpc} of the 
 Items P1 to P3 of Table~\ref{tab:checklist} ask a producer of a flow release to report what a reader cannot recover from the records, and item E1 asks evaluators to split by conversation, which is easiest when the release already names its conversations. Table~\ref{tab:card} works these items out for one release of the kind studied here, NFS-2023-TE. We chose it because its authors published the code that made it, so every entry can be checked against that code; for each of the other releases at least one setting in Table~\ref{tab:settings} reads ``not stated''. The second column says where a user of NFS-2023-TE finds each entry today: in the released files (Files), outside the files in the notebooks and labeller the authors published at commit \docnum{473574a} (Code), or nowhere (Absent). The card is an example of the format, not a statement of what the release authors should have written.
 
 \begin{table}[t]
-\caption{A release card for NFS-2023-TE, one row per item a producer reports. Where: Files, in the released records; Code, not in the released files but in the authors' published notebooks and labeller; Absent, nowhere. The last column names the checklist item and the result of the paper that makes the row necessary.}\label{tab:card}
+\caption{A release card for NFS-2023-TE, one row per item a producer reports. Where: Files, in the released records; Code, not in the released files but in the authors' published notebooks and labeller; Absent, nowhere. The last column names the checklist item and the result of the paper that makes the row necessary}\label{tab:card}
 \footnotesize
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{3.6cm}|L|}
 \hline
@@ -108,7 +108,7 @@ Label flag & Absent & A column marking every record that the rule labels differe
 \hline
 Conversation column & Absent & A conversation identifier computed by the rule of Section~\ref{sec:key} with a gap of \SetT{} s & E1: a split by conversation needs the identifier (Section~\ref{sec:key}). \\
 \hline
-Records per conversation by class & Absent & The number of conversations and the mean records per conversation for every class, in the form of Table~\ref{tab:rq1-fpc} & E3: the count of independent test units per class is the number of conversations, not of records, and records per conversation is the quantity by which releases differ. \\
+Records per conversation by class & Absent & The number of conversations and the mean records per conversation for every class, as in Fig.~\ref{fig:fpc-heat} of the paper & E3: the count of independent test units per class is the number of conversations, not of records, and records per conversation is the quantity by which releases differ. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -116,3 +116,15 @@ Records per conversation by class & Absent & The number of conversations and the
 Read down the second column. The identifying columns are in the files, so a user can rebuild the conversations. Every setting that decides how records are cut is outside the files, the time base of the labels is nowhere written down, and the three rows that would let a user score per conversation directly are absent. A producer closes that gap with three additions to the release itself. The first is a settings file beside the records holding every P1 row and both label rows in plain words, so that nobody has to read notebooks to learn them, with the label windows written in UTC. The second is a conversation table: the conversation identifier of every record, and for every class the number of conversations and of records per conversation. It is computed from the released records alone. The third is the label flag. It needs the forward payload count, which the labeller reads and the release then drops, so it is easiest to write at extraction time.
 
 What the producer gains is a release that an evaluator can compare with another without reconstructing it. With the card an evaluator can split by conversation without rebuilding the conversations, state before any model is trained which classes a record-level score weights more than a conversation-level one, and tell whether a gap between two releases on a label-sensitive class comes from the label rule, by scoring once on the schedule and once on the flagged labels, as Section~\ref{sec:rq3} does. A comparison that cannot do these three has to treat the release as an unexplained factor.
+
+\section{Kendall's $W$ under every setting}\label{app:rq4-h4}
+
+Table~\ref{tab:rq4-h4} gives the values behind Fig.~\ref{fig:rq4-settings}(a) of the paper (Section~\ref{sec:rq4}): Kendall's $W$ at each unit, their difference and the verdict on H4, with intervals, for every sensitivity setting.
+
+\input{../tables/rq4_h4.tex}
+
+\section{Published claims, rebuilt and rescored}\label{app:rq5}
+
+Table~\ref{tab:rq5} gives the values behind Fig.~\ref{fig:rq5} of the paper (Section~\ref{sec:rq5}): each published gap, our per-flow rebuild, the same rebuild on the shared conversations, the gap per conversation with its interval, and the verdict when attempted attacks are folded into benign.
+
+\input{../tables/rq5_verdicts.tex}

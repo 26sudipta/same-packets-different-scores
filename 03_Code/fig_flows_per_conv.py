@@ -71,6 +71,10 @@ def panel(ax, d, arms, title, show_arms, k, show_x=True, show_n=True):
                 fontsize=S.SMALL)
     ax.text(1.04, len(arms) - 0.45, "mean", va="bottom", ha="left", color=MUTED,
             fontsize=S.SMALL)
+    n = int(d["conversations"].iloc[0])
+    if show_n:  # in the free line above the bars, so the panel title stays one line
+        ax.text(0, len(arms) - 0.45, f"n = {n:,}", va="bottom", ha="left", color=MUTED,
+                fontsize=S.SMALL, bbox=dict(facecolor="white", edgecolor="none", pad=0.4))
     ax.set_ylim(-0.5, len(arms) + 0.35)
     ax.set_xlim(0, 1.22)
     ax.set_xticks([0, 0.5, 1])
@@ -84,21 +88,21 @@ def panel(ax, d, arms, title, show_arms, k, show_x=True, show_n=True):
     ax.set_axisbelow(True)
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
-    n = int(d["conversations"].iloc[0])
-    S.panel_label(ax, k, f"{title} (n = {n:,})" if show_n else title)
+    S.panel_label(ax, k, title)
 
 
-def figure(df, classes, arms, ncol, path, compact=False):
+def figure(df, classes, arms, ncol, path, width, compact=False, col_heads=None):
     """classes: (key, title) or (key, title, show_n). The x labels sit on the lowest panel of
     each column only; compact (the appendix figures) packs the rows tighter, so the page height
-    of 234 mm the guidelines allow is not exceeded."""
+    of 234 mm the guidelines allow is not exceeded. col_heads: one heading per column."""
     nrow = -(-len(classes) // ncol)
+    head = 0.22 if col_heads else 0.0
     if compact:
-        h = 0.135 * len(arms) * nrow + 0.42 * nrow + 0.75
+        h = 0.145 * len(arms) * nrow + 0.36 * nrow + 0.75 + head
     else:
         h = 0.17 * len(arms) * nrow + 0.5 * nrow + 0.75
     assert h <= 234 * S.MM, f"{path.name} is {h / S.MM:.0f} mm high, more than 234 mm"
-    fig, axes = plt.subplots(nrow, ncol, figsize=(S.FULL, h), squeeze=False)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(width, h), squeeze=False)
     for k, ax in enumerate(axes.flat):
         if k >= len(classes):
             ax.axis("off")
@@ -110,7 +114,11 @@ def figure(df, classes, arms, ncol, path, compact=False):
     fig.legend(handles, [n for _, n, _ in SEG], title="Records per conversation",
                ncol=4, loc="upper center", frameon=False, bbox_to_anchor=(0.5, 1.0))
     fig.text(0.5, 0.005, "Share of conversations", ha="center", va="bottom", color=INK)
-    fig.tight_layout(rect=(0, 0.14 / h, 1, 1 - 0.4 / h))
+    fig.tight_layout(rect=(0, 0.14 / h, 1, 1 - (0.4 + head) / h))
+    for ax, text in zip(axes[0], col_heads or []):
+        box = ax.get_position()
+        fig.text(box.x0, box.y1 + 0.3 / h, text, ha="left", va="bottom", fontsize=S.SIZE,
+                 color=INK, fontweight="bold")
     return S.save(fig, path)  # no timestamp: reruns are byte identical
 
 
@@ -120,19 +128,20 @@ def main():
     FIG.mkdir(parents=True, exist_ok=True)
     cic = df[(df["benchmark"] == "CICIDS2017") & (df["variant"] == "all")]
     out = [figure(cic, [(c, CLASS_NAME[c]) for c in MAIN], CIC_ARMS, 3,
-                  FIG / "fig1_flows_per_conversation.pdf")]
+                  FIG / "fig1_flows_per_conversation.pdf", S.TEXT)]
     rest = [c for c in cic["class"].unique() if c in CLASS_NAME]
     rest = ["benign"] + sorted(c for c in rest if c != "benign")
     out.append(figure(cic, [(c, CLASS_NAME[c]) for c in rest], CIC_ARMS, 3,
-                      FIG / "figA_flows_per_conversation_cic.pdf", compact=True))
+                      FIG / "figA_flows_per_conversation_cic.pdf", S.SUPP, compact=True))
     un = df[df["benchmark"] == "UNSW-NB15"]
     ucls = ["benign"] + sorted(c for c in un["class"].unique() if c in CLASS_NAME and c != "benign")
     # both panels of a class count the same conversations, so n is given once, on the left
-    panels = [(f"{v}|{c}", f"{CLASS_NAME[c]}, {tag}", v == "all") for c in ucls
-              for v, tag in (("all", "as released"), ("unsw_dups_dropped", "duplicates dropped"))]
+    panels = [(f"{v}|{c}", CLASS_NAME[c], v == "all") for c in ucls
+              for v in ("all", "unsw_dups_dropped")]
     fig_df = un.assign(**{"class": un["variant"] + "|" + un["class"]})
     out.append(figure(fig_df, panels, UNSW_ARMS, 2,
-                      FIG / "figA_flows_per_conversation_unsw.pdf", compact=True))
+                      FIG / "figA_flows_per_conversation_unsw.pdf", S.SUPP, compact=True,
+                      col_heads=["As released", "Duplicates dropped"]))
     for p in out:
         print("wrote", p)
     from manifest import write_manifest

@@ -13,13 +13,10 @@ and the prose cannot disagree.
                           line, each with the CSV it comes from in a comment
     tab_arms.tex          the ten arms (Table 2)
     tab_settings.tex      what each release bundles besides its exporter (Table 3)
-    rq1_agreement.tex     conversations agree, flows do not
-    rq1_fpc_class.tex     flows per conversation by class and arm
     rq1_alpha.tex         Krippendorff's alpha on the arms' own labels
     rq2_shares.tex        variance shares for the H2 classes
     rq3_table.tex         NFS-2023-nTE against NFS-2023-TE
     rq4_h4.tex            Kendall's W at both units (H4), every variant
-    rq4_sensitivity.tex   which conclusions change under each sensitivity setting
     rq5_verdicts.tex      the published claims, rebuilt and redone per conversation
     rq1_numbers.tex       kept for the macros of the Phase 4 draft (subset of numbers.tex)
 
@@ -90,7 +87,21 @@ def rng(lo, hi):
     return lo if lo == hi else f"{lo} to {hi}"
 
 
+def caption_ends(tex):
+    """The last character of each \\caption{...} in tex (braces matched)."""
+    ends, i = [], 0
+    while (i := tex.find("\\caption{", i)) >= 0:
+        j, depth = i + len("\\caption{"), 1
+        while depth:
+            depth += {"{": 1, "}": -1}.get(tex[j], 0)
+            j += 1
+        ends.append(tex[j - 2])
+        i = j
+    return ends
+
+
 def write(name, body, src):
+    assert "." not in caption_ends(body), f"{name}: a table caption ends with a full stop"
     TAB.mkdir(parents=True, exist_ok=True)
     p = TAB / name
     p.write_text(HEADER.format(src=src) + grid(body), encoding="utf-8")
@@ -179,7 +190,7 @@ def data_section():
 \caption{The ten arms. Records: rows in the release as used (UNSW-NB15 original after dropping
 three lines repeated at file boundaries). Longest record: the longest record duration observed in
 the arm, which reveals an active timeout where one is applied. Clock: time base and resolution of
-the start time as found when reconciling clocks (Section~\ref{sec:clocks}).}\label{tab:arms}
+the start time as found when reconciling clocks (Section~\ref{sec:clocks})}\label{tab:arms}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}r>{\raggedright\arraybackslash}p{1.5cm}L@{}}
 \toprule
@@ -285,7 +296,7 @@ flag rules. Capture: the packets the exporter read (Published: the capture as di
 preparation stated). After export: records removed. Own labels: the release's rule, used only for
 agreement and sensitivity runs. Features: model features without identifiers
 (Section~\ref{sec:protocol}). Grid records: records of the subsample's conversations, the same
-conversations in every arm.}\label{tab:settings}
+conversations in every arm}\label{tab:settings}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}LLLLLrr@{}}
@@ -428,86 +439,7 @@ def method_section():
 # ---------------------------------------------------------------------------
 # RQ1 (Phase 4)
 
-def rq1_agreement(m, f):
-    """Per benchmark and class group: range over arms of flow and conversation counts,
-    and the range over arm pairs of the two Jaccard indices."""
-    def rg(s, fmt):
-        return rng(fmt(s.min()), fmt(s.max()))
-
-    rows = []
-    blocks = (("CICIDS2017", CIC_ARMS, "all", r"\cicids"),
-              ("UNSW-NB15", UNSW_ARMS, "all", "UNSW-NB15"),
-              ("UNSW-NB15", UNSW_ARMS, "unsw_dups_dropped", r"\begin{tabular}[t]{@{}l@{}}UNSW-NB15,\\duplicates dropped\end{tabular}"))
-    for k, (bench, arms, var, name) in enumerate(blocks):
-        for cls, lab in (("ALL", "All scored"), ("benign", "Benign"), ("ATTACK", "Attack")):
-            mm = m[(m["variant"] == var) & (m["benchmark"] == bench) & (m["day"] == "ALL")
-                   & (m["class"] == cls)]
-            ff = f[(f["variant"] == var) & (f["benchmark"] == bench) & (f["day"] == "ALL")
-                   & (f["class"] == cls) & (f["population"] == "own")].set_index("arm")
-            fl, cv = ff.loc[arms, "flows"], ff.loc[arms, "conversations"]
-            cj, fj = mm["conv_jaccard"], mm["flow_jaccard"]
-            rows.append(" & ".join([
-                name if cls == "ALL" else "", lab,
-                rg(fl, n), f2(fl.max() / fl.min()), rg(cv, n), f2(cv.max() / cv.min()),
-                rg(cj, f3), rg(fj, f3)]) + r" \\")
-        if k < len(blocks) - 1:
-            rows.append(r"\midrule")
-    return (r"""\begin{sidewaystable}
-\caption{Conversations agree, flows do not. Ranges over the arms of each benchmark (seven for
-\cicids, three for UNSW-NB15), all scored days pooled. Max/min is the largest count divided by the
-smallest. Jaccard indices range over every pair of arms; for flows, two records count as the same
-object when the instrument pairs them.}\label{tab:rq1-agreement}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
-\toprule
- & & \multicolumn{2}{c}{Flows} & \multicolumn{2}{c}{Conversations} & \multicolumn{2}{c}{Jaccard over arm pairs} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Benchmark & Class & Range & Max/min & Range & Max/min & Conversations & Flows \\
-\midrule
-""" + "\n".join(rows) + r"""
-\bottomrule
-\end{tabular*}
-\end{sidewaystable}
-""")
-
-
-def rq1_fpc_class(f):
-    ff = f[(f["variant"] == "all") & (f["day"] == "ALL") & (f["population"] == "common")]
-    cic = ff[ff["benchmark"] == "CICIDS2017"]
-    piv = cic.pivot(index="class", columns="arm", values="fpc")
-    conv = cic[cic["arm"] == "lycos"].set_index("class")["conversations"]
-    order = ["benign"] + sorted((c for c in piv.index if c in CLASS_NAME and c != "benign"),
-                                key=lambda c: CLASS_NAME[c].lower())
-    lines = []
-    for c in order + ["MACRO_ATTACK"]:
-        if c == "MACRO_ATTACK":
-            lines.append(r"\midrule")
-            name, cnt = "Macro mean, attacks", ""
-        else:
-            name, cnt = CLASS_NAME[c], n(conv[c])
-        lines.append(" & ".join([name, cnt] + [f2(piv.loc[c, a]) for a in CIC_ARMS]) + r" \\")
-    # the same mean without Heartbleed (one conversation), the rule of the detection macro-F1
-    nohb = piv.loc[[c for c in order if c not in ("benign", "heartbleed")]].mean()
-    lines.append(" & ".join(["Macro mean, without Heartbleed", ""] + [f2(nohb[a]) for a in CIC_ARMS]) + r" \\")
-    heads = " & ".join(r"\rotatebox{90}{" + ARM_NAME[a] + "}" for a in CIC_ARMS)
-    return (r"""\begin{table}[t]
-\caption{Mean flows per conversation, \cicids, all days pooled, on the conversations present in
-every arm, so each column describes the same traffic. Conv.: how many such conversations the class
-has. The macro mean is the unweighted mean over attack classes, the average a macro-F1
-inherits; the last row leaves out Heartbleed, a single conversation, as the macro-F1 of the
-detection experiment does (Section~\ref{sec:protocol}).}\label{tab:rq1-fpc}
-\small
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabular}{lr""" + "r" * len(CIC_ARMS) + r"""}
-\toprule
-Class & Conv. & """ + heads + r""" \\
-\midrule
-""" + "\n".join(lines) + r"""
-\bottomrule
-\end{tabular}
-\end{table}
-""")
+# The flows-per-conversation table became make_figures.fig_fpc_heatmap (11 December 2026).
 
 
 def rq1_alpha(a):
@@ -535,7 +467,7 @@ present in at least two arms, all days pooled, excluded conversations left out. 
 each giving the conversation the label of its records (an attack class if any record carries one,
 the most frequent such class). Interval: 95 percent, 1,000 bootstrap resamples of
 conversations. The arms are not independent raters (WTMC-2021 corrects CIC original, and the two
-NFS-2023 releases share a pipeline), so these figures describe agreement, not reliability.}\label{tab:rq1-alpha}
+NFS-2023 releases share a pipeline), so these figures describe agreement, not reliability}\label{tab:rq1-alpha}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrrrlrl@{}}
@@ -840,7 +772,7 @@ The verdict uses the interval of the difference; \cicids{} has seven arms and UN
 deduplicated original, NF-UNSW-NB15-v3 and CIC-UNSW-NB15). Absolute size: F1 by release, the
 lowest and highest release mean of F1 (each mean over three models and five seeds); model range,
 the highest minus the lowest model mean (each over the arms and seeds). A large share can rest on a
-small absolute spread.}\label{tab:rq2-shares}
+small absolute spread}\label{tab:rq2-shares}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlllllll@{}}
@@ -968,7 +900,7 @@ def rq3():
 leakage, the share of test records whose conversation also has a record in training under the
 random flow split (a record-level share, unlike the conversation-level leakage of
 Section~\ref{sec:rq1}); and F1 on the grouped split at the flow and conversation units, mean over
-three models and five seeds. The grouped split has zero leakage in both arms.}\label{tab:rq3}
+three models and five seeds. The grouped split has zero leakage in both arms}\label{tab:rq3}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
@@ -1082,7 +1014,7 @@ def rq4():
 \caption{H4: Kendall's $W$ of the model ranking across arms at the flow and the conversation unit,
 grouped split, common population, mean over seeds. Brackets: 95 percent cluster bootstrap intervals
 (1,000 resamples of conversations). H4 predicts a positive difference (conversation minus
-flow). Undecided: the interval includes zero, so H4 is neither supported nor reversed.}\label{tab:rq4-h4}
+flow). Undecided: the interval includes zero, so H4 is neither supported nor reversed}\label{tab:rq4-h4}
 \small
 \begin{tabularx}{\linewidth}{@{}lLllll@{}}
 \toprule
@@ -1122,47 +1054,7 @@ Benchmark & Setting & $W$, flow & $W$, conversation & Difference & Verdict \\
     M("RQfourFoldRetrainedClasses", word(int(sv.loc["fold_retrained", "K4_changed"])),
       "phase7/sensitivity_table.csv fold_retrained K4_changed")
     M("RQfourClassesOf", word(int(sv.loc["fold_retrained", "K4_of"])), "phase7/sensitivity_table.csv K4_of")
-    unnamed = set(st["variant"]) - set(VARIANT_NAME)
-    assert not unnamed, f"variants without a name in VARIANT_NAME: {sorted(unnamed)}"
-    rank = {v: i for i, v in enumerate(VARIANT_NAME)}
-    lines = []
-    for bench in (CIC, UNSW):
-        sb = st[st["benchmark"] == bench]
-        for _, r in sb.iloc[np.argsort([rank[v] for v in sb["variant"]], kind="stable")].iterrows():
-            v = r["variant"]
-            ch = [k for k, col in (("H4", "K1_changed"), ("H2 flow", "K2_changed"), ("H2 conv.", "K3_changed"))
-                  if bool(r[col])]
-            lines.append(" & ".join([
-                bench if v == "baseline" else "", VARIANT_NAME[v],
-                f"{s3(r['H4_diff'])} [{s3(r['H4_lo'])}, {s3(r['H4_hi'])}]" if pd.notna(r["H4_diff"]) else "n/a",
-                str(r["K2_H2_flow"]) if pd.notna(r["K2_H2_flow"]) else "n/a",
-                str(r["K3_H2_conversation"]) if pd.notna(r["K3_H2_conversation"]) else "n/a",
-                f"{int(r['K4_changed'])} of {int(r['K4_of'])}" if pd.notna(r["K4_of"]) else "n/a",
-                f"{int(r['K5_changed'])} of {int(r['K5_of'])}" if pd.notna(r["K5_of"]) else "n/a",
-                ", ".join(ch) if ch else "none"]) + r" \\")
-        lines.append(r"\midrule")
-    lines = lines[:-1]
-    body = (r"""\begin{sidewaystable}
-\caption{What each sensitivity setting changes. H4: the difference in Kendall's $W$, conversation
-minus flow, with its interval. H2 at the flow and the conversation unit. Class verdicts: how many
-classes change their release-against-model verdict at the conversation unit (grouped split, common
-population). Share direction: how many classes change the direction in which the release share
-moves from the flow to the conversation unit. A class whose verdict becomes not estimable is not
-counted as a change. Changed: the conclusions that differ from the primary setting.}\label{tab:rq4-sens}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}lLlllrrl@{}}
-\toprule
- & & & \multicolumn{2}{c}{H2} & Class & Share & \\
-\cmidrule(lr){4-5}
-Benchmark & Setting & H4 difference & Flow & Conversation & verdicts & direction & Changed \\
-\midrule
-""" + "\n".join(lines) + r"""
-\bottomrule
-\end{tabularx}
-\end{sidewaystable}
-""")
-    out.append(write("rq4_sensitivity.tex", body, "04_Results/phase7/sensitivity_table.csv"))
+    # the sensitivity table became panel (b) of make_figures.fig_rq4_settings (11 December 2026)
     return out
 
 
@@ -1265,12 +1157,12 @@ discriminant analysis. R3 variants as named by Lanvin et al.: R, packets reorder
 port scan labelled; D, duplicated packets kept. Brackets: 95 percent paired cluster bootstrap
 intervals over conversations.
 Verdicts: zero by construction, the two releases are one arm under schedule labels. R5 rows name the capture day after the
-metric.}\label{tab:rq5}
+metric}\label{tab:rq5}
 """ + head + "\n".join(lines[:k1]) + foot + r"""
 \begin{sidewaystable}
 \addtocounter{table}{-1}
 \renewcommand{\theHtable}{\arabic{table}.cont}
-\caption{Published claims that one release is better than another (continued).}
+\caption{Published claims that one release is better than another (continued)}
 """ + head + "\n".join(lines[k:]) + foot)
     out = [write("rq5_verdicts.tex", body, "04_Results/phase8/verdicts_sched.csv")]
     cnt = v["verdict"].value_counts()
@@ -1372,7 +1264,7 @@ def rq4_prose():
 common population): release share of the variance in per-class F1 at least \setnum{0.25} and a
 spread of arm means of F1 of at least \setnum{0.05}. Brackets: 95 percent cluster bootstrap
 intervals. Last column: the two arms with the lowest mean F1 over three models and five
-seeds.}\label{tab:rq4-residual}
+seeds}\label{tab:rq4-residual}
 \small
 \begin{tabularx}{\linewidth}{@{}lllL@{}}
 \toprule
@@ -1620,7 +1512,7 @@ def appendix():
 model, by validation macro-F1 on seed 0 of the grouped split. Random forest: maximum depth and
 minimum samples per leaf. LightGBM: number of leaves and learning rate. Multilayer perceptron:
 hidden layer sizes and L2 penalty. UNSW-NB15 original is the release with duplicate records dropped; the
-sensitivity arms of UNSW-NB15 are not listed.}\label{tab:hyper}
+sensitivity arms of UNSW-NB15 are not listed}\label{tab:hyper}
 \small
 \setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}lllll@{}}
@@ -1659,7 +1551,7 @@ Benchmark & Arm & depth / leaf & leaves / rate & layers / L2 \\
         body = (r"""\begin{table}[t]
 \caption{Per-class F1 on """ + bench + r""" at the flow unit and at the conversation unit, grouped
 split, common population, mean over three models and five seeds. Classes with no test conversation in
-any seed do not appear.}\label{tab:f1-""" + ("cic" if bench == CIC else "unsw") + r"""}
+any seed do not appear}\label{tab:f1-""" + ("cic" if bench == CIC else "unsw") + r"""}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{""" + cols + r"""}
@@ -1690,7 +1582,7 @@ Class & """ + heads + r""" \\
     body = (r"""\begin{table*}[t]
 \caption{Conversations per class at every value of the gap $T$ in the sweep, summed over all
 capture days (five on CICIDS2017, two on UNSW-NB15). The primary analysis uses $T = \SetT$ s. Conversations excluded by the schedule's drop
-rules are not counted.}\label{tab:tsweep}
+rules are not counted}\label{tab:tsweep}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l""" + "r" * len(Ts) + r"""@{}}
@@ -1713,9 +1605,8 @@ def main():
     f = pd.read_csv(P4 / "flows_per_conv.csv")
     a = pd.read_csv(P4 / "alpha.csv")
     outs = data_section() + settings_section() + method_section() + threats_section()
-    outs += [write("rq1_agreement.tex", rq1_agreement(m, f), "04_Results/phase4"),
-             write("rq1_fpc_class.tex", rq1_fpc_class(f), "04_Results/phase4"),
-             write("rq1_alpha.tex", rq1_alpha(a), "04_Results/phase4")]
+    # the agreement table became make_figures.fig_rq1_ratio (11 December 2026)
+    outs += [write("rq1_alpha.tex", rq1_alpha(a), "04_Results/phase4")]
     rq1_macros(m, f, a)
     outs += rq2() + rq3() + rq4() + rq5()
     outs += rq1_thursday() + rq4_prose() + rq5_prose() + appendix()

@@ -1,5 +1,5 @@
 """Citation gate (gate 6), scripted part: compare every bib entry that has a DOI with its Crossref
-deposit (title, year, volume, issue, pages, first author, author count). Entries without a DOI are
+deposit, or DataCite for arXiv DOIs (title, year, volume, issue, pages, first author, author count). Entries without a DOI are
 listed, not checked; they rest on 02_Literature/Reference_Verification_Log.md.
 
     .venv/bin/python -I 03_Code/check_refs_crossref.py 05_Paper/springer/refs.bib
@@ -24,8 +24,14 @@ for key, body in ents:
     f = fields(body); doi = f.get("doi")
     if not doi: print(key, "| no DOI |", f.get("note", "")[:50]); continue
     try:
-        req = urllib.request.Request(f"https://api.crossref.org/works/{doi}", headers={"User-Agent": "refcheck/1.0"})
-        m = json.load(urllib.request.urlopen(req, timeout=30))["message"]
+        if doi.lower().startswith("10.48550/"):  # arXiv DOIs are DataCite's: map to Crossref's shape
+            req = urllib.request.Request(f"https://api.datacite.org/dois/{doi}", headers={"User-Agent": "refcheck/1.0"})
+            a = json.load(urllib.request.urlopen(req, timeout=30))["data"]["attributes"]
+            m = {"title": [a["titles"][0]["title"]], "issued": {"date-parts": [[a["publicationYear"]]]},
+                 "author": [{"family": c.get("familyName") or c["name"]} for c in a.get("creators", [])]}
+        else:
+            req = urllib.request.Request(f"https://api.crossref.org/works/{doi}", headers={"User-Agent": "refcheck/1.0"})
+            m = json.load(urllib.request.urlopen(req, timeout=30))["message"]
     except Exception as e:
         print(key, "| FETCH FAIL |", str(e)[:60]); continue
     p = []
